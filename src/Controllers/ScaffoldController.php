@@ -40,46 +40,68 @@ class ScaffoldController extends Controller
         $message = '';
 
         try {
+            $create = (array) $request->get('create', []);
+            $tableName = (string) $request->get('table_name', '');
+            $modelName = (string) $request->get('model_name', '');
+            $primaryKey = (string) $request->get('primary_key', 'id');
+
+            if ($tableName !== '' && !preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $tableName)) {
+                throw new \InvalidArgumentException('Invalid table name.');
+            }
+            if ($modelName !== '' && !preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*(?:\\\\[a-zA-Z_][a-zA-Z0-9_]*)*\z/', $modelName)) {
+                throw new \InvalidArgumentException('Invalid model class name.');
+            }
+            if ($primaryKey !== '' && !preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $primaryKey)) {
+                throw new \InvalidArgumentException('Invalid primary key name.');
+            }
 
             // 1. Create model.
-            if (in_array('model', $request->get('create'))) {
-                $modelCreator = new ModelCreator($request->get('table_name'), $request->get('model_name'));
+            if (in_array('model', $create, true)) {
+                $modelCreator = new ModelCreator($tableName, $modelName);
 
                 $paths['model'] = $modelCreator->create(
-                    $request->get('primary_key'),
+                    $primaryKey,
                     $request->get('timestamps') == 'on',
                     $request->get('soft_deletes') == 'on'
                 );
             }
 
             // 2. Create migration.
-            if (in_array('migration', $request->get('create'))) {
-                $migrationName = 'create_'.$request->get('table_name').'_table';
+            if (in_array('migration', $create, true)) {
+                $migrationName = 'create_'.$tableName.'_table';
 
                 $paths['migration'] = (new MigrationCreator(app('files'), '/'))->buildBluePrint(
-                    $request->get('fields'),
-                    $request->get('primary_key', 'id'),
+                    (array) $request->get('fields', []),
+                    $primaryKey ?: 'id',
                     $request->get('timestamps') == 'on',
                     $request->get('soft_deletes') == 'on'
-                )->create($migrationName, database_path('migrations'), $request->get('table_name'));
+                )->create($migrationName, database_path('migrations'), $tableName);
             }
 
             // 3. Run migrate.
-            if (in_array('migrate', $request->get('create'))) {
+            if (in_array('migrate', $create, true)) {
                 Artisan::call('migrate');
-                $message .= str_replace('Migrated:', '<br>Migrated:', Artisan::output());
+                $message .= str_replace('Migrated:', '<br>Migrated:', e(Artisan::output()));
             }
 
             // 4. Create menu item.
-            if (in_array('menu_item', $request->get('create'))) {
+            if (in_array('menu_item', $create, true)) {
                 $route = $this->createMenuItem($request);
-                $message .= '<br>Menu item: created, route: '.$route;
+                $message .= '<br>Menu item: created, route: '.e($route);
             }
 
             // 5. Create controller.
-            if (in_array('controller', $request->get('create'))) {
-                Artisan::call('admin:controller \\\\'.addslashes($request->get('model_name')).' --name='.$this->getControllerName($request->get('controller_name')));
-                $message .= '<br>Controller:'.nl2br(trim(Artisan::output()));
+            if (in_array('controller', $create, true)) {
+                $controllerName = $this->getControllerName((string) $request->get('controller_name', ''));
+                if (!preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $controllerName)) {
+                    throw new \InvalidArgumentException('Invalid controller name.');
+                }
+
+                Artisan::call('admin:controller', [
+                    'model'  => '\\'.$modelName,
+                    '--name' => $controllerName,
+                ]);
+                $message .= '<br>Controller:'.nl2br(e(trim(Artisan::output())));
             }
         } catch (\Exception $exception) {
 

@@ -15,9 +15,13 @@ class Helpers extends Extension
      */
     public static function boot()
     {
-        static::registerRoutes();
-
         Admin::extend('helpers', __CLASS__);
+
+        if (static::disabled()) {
+            return;
+        }
+
+        static::registerRoutes();
     }
 
     /**
@@ -41,47 +45,30 @@ class Helpers extends Extension
 
     public static function import()
     {
-        $lastOrder = Menu::max('order');
-
-        $root = [
-            'parent_id' => 0,
-            'order'     => $lastOrder++,
-            'title'     => 'Helpers',
-            'icon'      => 'icon-cogs',
-            'uri'       => '',
-        ];
-
-        $root = Menu::create($root);
-
-        $menus = [
+        $root = parent::createMenu('Helpers', '', 'icon-cogs', 0, [
             [
-                'title'     => 'Scaffold',
-                'icon'      => 'icon-keyboard',
-                'uri'       => 'helpers/scaffold',
+                'title' => 'Scaffold',
+                'icon'  => 'icon-keyboard',
+                'path'  => 'helpers/scaffold',
             ],
             [
-                'title'     => 'Database terminal',
-                'icon'      => 'icon-database',
-                'uri'       => 'helpers/terminal/database',
+                'title' => 'Database terminal',
+                'icon'  => 'icon-database',
+                'path'  => 'helpers/terminal/database',
             ],
             [
-                'title'     => 'Laravel artisan',
-                'icon'      => 'icon-terminal',
-                'uri'       => 'helpers/terminal/artisan',
+                'title' => 'Laravel artisan',
+                'icon'  => 'icon-terminal',
+                'path'  => 'helpers/terminal/artisan',
             ],
             [
-                'title'     => 'Routes',
-                'icon'      => 'icon-list-alt',
-                'uri'       => 'helpers/routes',
+                'title' => 'Routes',
+                'icon'  => 'icon-list-alt',
+                'path'  => 'helpers/routes',
             ],
-        ];
+        ]);
 
-        foreach ($menus as $menu) {
-            $menu['parent_id'] = $root->id;
-            $menu['order'] = $lastOrder++;
-
-            Menu::create($menu);
-        }
+        unset($root);
 
         parent::createPermission('Admin helpers', 'ext.helpers', 'helpers/*');
     }

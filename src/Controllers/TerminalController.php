@@ -29,17 +29,33 @@ class TerminalController extends Controller
 
     public function runArtisan()
     {
-        $command = Request::get('c', 'list');
+        $command = trim((string) Request::get('c', 'list'));
+        $tokens = preg_split('/\s+/', $command) ?: [];
+        $commandName = strtolower((string) ($tokens[0] ?? ''));
+
+        $blocked = config('admin.extensions.helpers.blocked_artisan_commands', [
+            'tinker',
+            'db:wipe',
+            'migrate:fresh',
+            'migrate:reset',
+            'down',
+            'env:encrypt',
+            'key:generate',
+        ]);
+
+        if (is_array($blocked) && in_array($commandName, array_map('strtolower', $blocked), true)) {
+            return $this->renderException(new Exception("Command [{$commandName}] is blocked for safety."));
+        }
 
         // If Exception raised.
         if (1 === Artisan::handle(
-            new ArgvInput(explode(' ', 'artisan '.trim($command))),
+            new ArgvInput(array_merge(['artisan'], $tokens)),
             $output = new StringOutput()
         )) {
             return $this->renderException(new Exception($output->getContent()));
         }
 
-        return sprintf('<pre>%s</pre>', $output->getContent());
+        return sprintf('<pre>%s</pre>', e($output->getContent()));
     }
 
     public function database(Content $content)
@@ -238,7 +254,7 @@ class TerminalController extends Controller
     {
         return sprintf(
             "<div class='callout callout-warning'><i class='icon fa fa-warning'></i>&nbsp;&nbsp;&nbsp;%s</div>",
-            str_replace("\n", '<br />', $exception->getMessage())
+            nl2br(e($exception->getMessage()))
         );
     }
 }

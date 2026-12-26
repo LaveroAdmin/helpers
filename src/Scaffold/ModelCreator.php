@@ -86,11 +86,21 @@ class ModelCreator
      */
     public function getPath($name)
     {
-        $segments = explode('\\', $name);
+        if (!preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*(?:\\\\[a-zA-Z_][a-zA-Z0-9_]*)*\z/', (string) $name)) {
+            throw new \InvalidArgumentException('Invalid model class name.');
+        }
 
+        $segments = explode('\\', $name);
         array_shift($segments);
 
-        return app_path(implode('/', $segments)).'.php';
+        $appRoot = rtrim(realpath(app_path()) ?: app_path(), DIRECTORY_SEPARATOR);
+        $target = app_path(implode('/', $segments)).'.php';
+        $normalized = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $target);
+        if (strpos($normalized, $appRoot . DIRECTORY_SEPARATOR) !== 0 || strpos($normalized, '..') !== false) {
+            throw new \InvalidArgumentException('Model path escapes app directory.');
+        }
+
+        return $target;
     }
 
     /**
@@ -173,7 +183,11 @@ class ModelCreator
      */
     protected function replacePrimaryKey(&$stub, $keyName)
     {
-        $modelKey = $keyName == 'id' ? '' : "protected \$primaryKey = '$keyName';\n";
+        if ($keyName !== 'id' && !preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', (string) $keyName)) {
+            throw new \InvalidArgumentException('Invalid primary key identifier.');
+        }
+
+        $modelKey = $keyName == 'id' ? '' : 'protected $primaryKey = '.var_export($keyName, true).";\n";
 
         $stub = str_replace('DummyModelKey', $modelKey, $stub);
 
@@ -192,7 +206,13 @@ class ModelCreator
     {
         $class = str_replace($this->getNamespace($name).'\\', '', $name);
 
-        $table = Str::plural(strtolower($class)) !== $this->tableName ? "protected \$table = '$this->tableName';\n" : '';
+        if (!preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', (string) $this->tableName)) {
+            throw new \InvalidArgumentException('Invalid table name.');
+        }
+
+        $table = Str::plural(strtolower($class)) !== $this->tableName
+            ? 'protected $table = '.var_export($this->tableName, true).";\n"
+            : '';
 
         $stub = str_replace('DummyModelTable', $table, $stub);
 

@@ -92,21 +92,47 @@ class MigrationCreator extends BaseMigrationCreator
             throw new \Exception('Table fields can\'t be empty');
         }
 
-        $rows[] = "\$table->increments('$keyName');\n";
+        if (!preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', (string) $keyName)) {
+            throw new \InvalidArgumentException('Invalid primary key identifier.');
+        }
+
+        $allowedTypes = [
+            'string', 'integer', 'text', 'float', 'double', 'decimal', 'boolean', 'date', 'time',
+            'dateTime', 'timestamp', 'char', 'mediumText', 'longText', 'tinyInteger', 'smallInteger',
+            'mediumInteger', 'bigInteger', 'unsignedTinyInteger', 'unsignedSmallInteger', 'unsignedMediumInteger',
+            'unsignedInteger', 'unsignedBigInteger', 'enum', 'json', 'jsonb', 'dateTimeTz', 'timeTz',
+            'timestampTz', 'nullableTimestamps', 'binary', 'ipAddress', 'macAddress',
+        ];
+        $allowedKeys = ['unique', 'index', 'fulltext', 'spatialIndex'];
+
+        $rows[] = '$table->increments('.var_export($keyName, true).");\n";
 
         foreach ($fields as $field) {
-            $column = "\$table->{$field['type']}('{$field['name']}')";
-
-            if ($field['key']) {
-                $column .= "->{$field['key']}()";
+            $fieldName = (string) ($field['name'] ?? '');
+            $fieldType = (string) ($field['type'] ?? '');
+            if (!preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $fieldName)) {
+                throw new \InvalidArgumentException("Invalid column name [{$fieldName}].");
+            }
+            if (!in_array($fieldType, $allowedTypes, true)) {
+                throw new \InvalidArgumentException("Invalid column type [{$fieldType}].");
             }
 
-            if (isset($field['default']) && $field['default']) {
-                $column .= "->default('{$field['default']}')";
+            $column = "\$table->{$fieldType}(".var_export($fieldName, true).')';
+
+            if (!empty($field['key'])) {
+                $fieldKey = (string) $field['key'];
+                if (!in_array($fieldKey, $allowedKeys, true)) {
+                    throw new \InvalidArgumentException("Invalid index type [{$fieldKey}].");
+                }
+                $column .= "->{$fieldKey}()";
             }
 
-            if (isset($field['comment']) && $field['comment']) {
-                $column .= "->comment('{$field['comment']}')";
+            if (isset($field['default']) && $field['default'] !== '') {
+                $column .= '->default('.var_export((string) $field['default'], true).')';
+            }
+
+            if (isset($field['comment']) && $field['comment'] !== '') {
+                $column .= '->comment('.var_export((string) $field['comment'], true).')';
             }
 
             if (Arr::get($field, 'nullable') == 'on') {
