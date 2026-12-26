@@ -12,7 +12,7 @@
     <!-- /.chat -->
     <div class="card-footer with-border">
 
-        <div style="margin-bottom: 10px;">
+        <div class="d-flex flex-wrap gap-2" style="margin-bottom: 10px;">
 
             @foreach($commands['groups'] as $group => $command)
 
