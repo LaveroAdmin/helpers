@@ -39,9 +39,9 @@
                 </ul>
             </div>
 
-            <button type="button" class="btn btn-success" id="terminal-send"><i class="fa fa-paper-plane"></i> {{ trans('lavero-admin-helpers::helpers.send') }}</button>
+            <button type="button" class="btn btn-primary" id="terminal-send"><i class="fa fa-paper-plane"></i> {{ trans('lavero-admin-helpers::helpers.send') }}</button>
 
-            <button type="button" class="btn btn-warning" id="terminal-clear"><i class="fa fa-refresh"></i> {{ trans('lavero-admin-helpers::helpers.clear') }}</button>
+            <button type="button" class="btn btn-outline-secondary" id="terminal-clear"><i class="fa fa-refresh"></i> {{ trans('lavero-admin-helpers::helpers.clear') }}</button>
         </div>
 
         <div class="input-group">

@@ -34,7 +34,7 @@
         <div class="input-group">
             <input class="form-control input-lg" id="terminal-query" placeholder="{{ trans('lavero-admin-helpers::helpers.type_query') }}">
             <button type="button" class="btn btn-primary btn-lg" id="terminal-send"><i class="icon-paper-plane"></i></button>
-            <button type="button" class="btn btn-warning btn-lg" id="terminal-clear"><i class="icon-trash"></i></button>
+            <button type="button" class="btn btn-outline-secondary btn-lg" id="terminal-clear"><i class="icon-trash"></i></button>
         </div>
     </div>
 </div>

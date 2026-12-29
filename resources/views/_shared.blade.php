@@ -5,11 +5,14 @@
         overflow:auto;
     }
     #terminal-card pre{
-
-        background:#F1f1f1;
-        color:#000;
-        padding:8px;
-        margin-bottom:6px;
+        background: var(--la-console-bg, #0f172a);
+        color: #e2e8f0;
+        border: 1px solid var(--la-console-border, #1e293b);
+        border-radius: var(--la-radius-md, 8px);
+        padding: 10px 12px;
+        margin-bottom: 6px;
+        font-family: var(--la-font-mono, Consolas, "Courier New", monospace);
+        font-size: 0.81rem;
     }
     #terminal-card .item{
         margin: 0 0 6px 0;
@@ -24,14 +27,14 @@
         width: 6px;
     }
     .commands-dropdown::-webkit-scrollbar-track {
-        background: #f1f5f9;
+        background: var(--la-surface-subtle, #f1f5f9);
     }
     .commands-dropdown::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
+        background: var(--la-border-strong, #cbd5e1);
         border-radius: 3px;
     }
     .commands-dropdown::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
+        background: var(--la-text-subtle, #94a3b8);
     }
     .loaded-command {
         cursor: pointer;
@@ -124,7 +127,7 @@
                 history.push(terminal_query.value);
 
                 let terminal_card = document.getElementById('terminal-card');
-                terminal_card.innerHTML += '<div class="item"><small class="label label-default"> > artisan '+terminal_query.value+'<\/small><\/div>';
+                terminal_card.innerHTML += '<div class="item"><span class="badge bg-secondary font-monospace">&gt; artisan '+terminal_query.value+'</span></div>';
                 terminal_card.innerHTML += '<div class="item">'+response.data+'<\/div>';
                 // fix scroll to end
 

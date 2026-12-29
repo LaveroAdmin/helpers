@@ -150,7 +150,7 @@
                 <div class='d-flex align-items-center'>
 
                     <div class='form-group flex-grow-1 '>
-                        <a class="btn btn-sm btn-success" id="add-table-field"><i class="icon-plus"></i>&nbsp;&nbsp;{{ trans('lavero-admin-helpers::helpers.new_field') }}</a>
+                        <a class="btn btn-sm btn-soft-success" id="add-table-field"><i class="icon-plus"></i>&nbsp;&nbsp;{{ trans('lavero-admin-helpers::helpers.new_field') }}</a>
 
                     </div>
 
@@ -174,7 +174,7 @@
 
             </div>
             <div class="card-footer clearfix">
-                <button type="submit" class="btn btn-info float-end">{{ trans('admin.submit') }}</button>
+                <button type="submit" class="btn btn-primary float-end">{{ trans('admin.submit') }}</button>
             </div>
 
             {{ csrf_field() }}
