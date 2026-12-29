@@ -35,13 +35,13 @@ class RouteController extends Controller
                 })->implode('&nbsp;');
 
                 $grid->column('uri', trans('lavero-admin-helpers::helpers.uri'))->display(function ($uri) {
-                    return preg_replace('/\{.+?\}/', '<code>$0</code>', e((string) $uri));
+                    return preg_replace('/\{.+?\}/', '<code class="la-code">$0</code>', e((string) $uri));
                 })->sortable();
 
                 $grid->column('name', trans('lavero-admin-helpers::helpers.name'));
 
                 $grid->column('action', trans('lavero-admin-helpers::helpers.action'))->display(function ($uri) {
-                    return preg_replace('/@.+/', '<code>$0</code>', e((string) $uri));
+                    return preg_replace('/@.+/', '<code class="la-code">$0</code>', e((string) $uri));
                 });
                 $grid->column('middleware', trans('lavero-admin-helpers::helpers.middleware'))->badge('warning');
 

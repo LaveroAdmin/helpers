@@ -21,7 +21,7 @@
     }
 </style>
 <div class="card card-primary">
-    <div class="card-header with-border">
+    <div class="card-header">
         <h3 class="card-title">{{ trans('lavero-admin-helpers::helpers.scaffold') }}</h3>
     </div>
     <!-- /.card-header -->
@@ -89,7 +89,8 @@
 
                 <h4>{{ trans('lavero-admin-helpers::helpers.fields') }} <small>(id)</small></h4>
 
-                <table class="table table-hover" id="table-fields">
+                <div class="table-responsive">
+                <table class="table table-hover align-middle" id="table-fields">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -177,6 +178,7 @@
                     @endif
                     </tbody>
                 </table>
+                </div>
 
                 <hr style="margin-top: 0;"/>
 

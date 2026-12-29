@@ -1,7 +1,7 @@
 
 <!-- Chat card -->
 <div class="card card-primary">
-    <div class="card-header with-border">
+    <div class="card-header">
         <i class="icon-terminal"></i>
     </div>
     <div class="card-body chat" id="terminal-card">
@@ -10,7 +10,7 @@
         <!-- /.item -->
     </div>
     <!-- /.chat -->
-    <div class="card-footer with-border">
+    <div class="card-footer">
 
         <div class="d-flex flex-wrap gap-2" style="margin-bottom: 10px;">
 
