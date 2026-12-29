@@ -2,6 +2,23 @@
     h4 small{
         font-size:1rem;
     }
+    .move-handle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--la-text-subtle, #94a3b8);
+        cursor: grab;
+        padding: 4px;
+        border-radius: var(--la-radius-sm, 6px);
+        transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .move-handle:hover {
+        color: var(--la-text-strong, #0f172a);
+        background-color: var(--la-surface-subtle, #f1f5f9);
+    }
+    .move-handle:active {
+        cursor: grabbing;
+    }
 </style>
 <div class="card card-primary">
     <div class="card-header with-border">
@@ -90,7 +107,15 @@
                     @if(old('fields'))
                         @foreach(old('fields') as $index => $field)
                             <tr>
-                                <td><i class="icon-arrows-alt move-handle"></i></td>
+                                <td>
+                                    <span class="move-handle" aria-hidden="true">
+                                        <svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor">
+                                            <circle cx="3.5" cy="3" r="1.25"/><circle cx="8.5" cy="3" r="1.25"/>
+                                            <circle cx="3.5" cy="8" r="1.25"/><circle cx="8.5" cy="8" r="1.25"/>
+                                            <circle cx="3.5" cy="13" r="1.25"/><circle cx="8.5" cy="13" r="1.25"/>
+                                        </svg>
+                                    </span>
+                                </td>
                                 <td>
                                     <input type="text" name="fields[{{$index}}][name]" class="form-control" placeholder="{{ trans('lavero-admin-helpers::helpers.field_name') }}" value="{{$field['name']}}" />
                                 </td>
@@ -117,7 +142,15 @@
                         @endforeach
                     @else
                     <tr>
-                        <td><i class="icon-arrows-alt move-handle"></i></td>
+                        <td>
+                                    <span class="move-handle" aria-hidden="true">
+                                        <svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor">
+                                            <circle cx="3.5" cy="3" r="1.25"/><circle cx="8.5" cy="3" r="1.25"/>
+                                            <circle cx="3.5" cy="8" r="1.25"/><circle cx="8.5" cy="8" r="1.25"/>
+                                            <circle cx="3.5" cy="13" r="1.25"/><circle cx="8.5" cy="13" r="1.25"/>
+                                        </svg>
+                                    </span>
+                                </td>
                         <td>
                             <input type="text" name="fields[0][name]" class="form-control" placeholder="{{ trans('lavero-admin-helpers::helpers.field_name') }}" />
                         </td>
@@ -185,7 +218,15 @@
 
 <template id="table-field-tpl">
     <tr>
-        <td><i class="icon-arrows-alt move-handle"></i></td>
+        <td>
+                                    <span class="move-handle" aria-hidden="true">
+                                        <svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor">
+                                            <circle cx="3.5" cy="3" r="1.25"/><circle cx="8.5" cy="3" r="1.25"/>
+                                            <circle cx="3.5" cy="8" r="1.25"/><circle cx="8.5" cy="8" r="1.25"/>
+                                            <circle cx="3.5" cy="13" r="1.25"/><circle cx="8.5" cy="13" r="1.25"/>
+                                        </svg>
+                                    </span>
+                                </td>
         <td>
             <input type="text" name="fields[__index__][name]" class="form-control" placeholder="{{ trans('lavero-admin-helpers::helpers.field_name') }}" />
         </td>
