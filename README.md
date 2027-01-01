@@ -15,6 +15,16 @@ Import menu items:
 php artisan admin:import helpers
 ```
 
+## Publishing
+
+Publish extension resources safely for customization:
+
+```bash
+php artisan admin:publish helpers
+php artisan vendor:publish --tag=lavero-admin-helpers-views
+php artisan vendor:publish --tag=lavero-admin-helpers-lang
+```
+
 ## License
 
 Licensed under [The MIT License (MIT)](LICENSE).
