@@ -315,18 +315,19 @@ class DatabaseTerminal
         }
 
         $driver = (string) ($schema['driver'] ?? '');
+        $quotedTable = $this->quoteIdentifier($table, $driver);
         $columns = $this->fetchTableColumns($name, $driver, $table);
         $indexes = $this->fetchTableIndexes($name, $driver, $table);
         $foreignKeys = $this->fetchTableForeignKeys($name, $table);
 
         $rowCount = null;
         try {
-            $rowCount = (int) DB::connection($name)->table($table)->count();
+            $countRow = DB::connection($name)->selectOne("SELECT COUNT(*) AS cnt FROM {$quotedTable}");
+            $rowCount = $countRow !== null ? (int) (((array) $countRow)['cnt'] ?? 0) : null;
         } catch (Throwable $e) {
             $rowCount = null;
         }
 
-        $quotedTable = $this->quoteIdentifier($table, $driver);
         $selectQuery = $driver === 'sqlsrv'
             ? "SELECT TOP 50 * FROM {$quotedTable}"
             : "SELECT * FROM {$quotedTable} LIMIT 50";
@@ -1109,11 +1110,55 @@ class DatabaseTerminal
     }
 
     /**
+     * Strip a configured table prefix from a physical table name.
+     *
+     * Returns the unprefixed table name suitable for Laravel Schema API calls,
+     * the original name when no prefix is configured, or null when the physical
+     * table does not start with the configured prefix.
+     *
+     * @param string $table  Physical table name from the database.
+     * @param string $prefix Configured Laravel connection table prefix.
+     *
+     * @return string|null
+     */
+    public function stripTablePrefix(string $table, string $prefix): ?string
+    {
+        if ($prefix === '') {
+            return $table;
+        }
+
+        if (str_starts_with($table, $prefix)) {
+            return substr($table, strlen($prefix));
+        }
+
+        return null;
+    }
+
+    /**
+     * Resolve the unprefixed table name for a connection's Schema builder calls.
+     *
+     * @param string $connName Laravel DB connection name.
+     * @param string $table    Physical table name from the database.
+     *
+     * @return string|null
+     */
+    protected function resolveUnprefixedTable(string $connName, string $table): ?string
+    {
+        try {
+            $prefix = (string) DB::connection($connName)->getTablePrefix();
+        } catch (Throwable $e) {
+            return null;
+        }
+
+        return $this->stripTablePrefix($table, $prefix);
+    }
+
+    /**
      * Fetch columns metadata for a validated table.
      *
      * @param string $connName Laravel DB connection name.
      * @param string $driver   Database driver name.
-     * @param string $table    Validated table name.
+     * @param string $table    Validated physical table name.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -1133,31 +1178,37 @@ class DatabaseTerminal
             $primaryCols = [];
         }
 
-        try {
-            $schemaBuilder = Schema::connection($connName);
-            if (method_exists($schemaBuilder, 'getColumns')) {
-                $cols = [];
-                foreach ($schemaBuilder->getColumns($table) as $column) {
-                    $row = is_array($column) ? $column : (array) $column;
-                    $colName = (string) ($row['name'] ?? '');
-                    if ($colName === '') {
-                        continue;
-                    }
-                    $cols[] = [
-                        'name'           => $colName,
-                        'type'           => (string) ($row['type'] ?? $row['type_name'] ?? ''),
-                        'nullable'       => (bool) ($row['nullable'] ?? false),
-                        'default'        => isset($row['default']) ? (string) $row['default'] : null,
-                        'primary'        => isset($primaryCols[$colName]),
-                        'auto_increment' => (bool) ($row['auto_increment'] ?? false),
-                        'comment'        => (string) ($row['comment'] ?? ''),
-                    ];
-                }
+        $unprefixed = $this->resolveUnprefixedTable($connName, $table);
 
-                return $cols;
+        if ($unprefixed !== null) {
+            try {
+                $schemaBuilder = Schema::connection($connName);
+                if (method_exists($schemaBuilder, 'getColumns')) {
+                    $cols = [];
+                    foreach ($schemaBuilder->getColumns($unprefixed) as $column) {
+                        $row = is_array($column) ? $column : (array) $column;
+                        $colName = (string) ($row['name'] ?? '');
+                        if ($colName === '') {
+                            continue;
+                        }
+                        $cols[] = [
+                            'name'           => $colName,
+                            'type'           => (string) ($row['type'] ?? $row['type_name'] ?? ''),
+                            'nullable'       => (bool) ($row['nullable'] ?? false),
+                            'default'        => isset($row['default']) ? (string) $row['default'] : null,
+                            'primary'        => isset($primaryCols[$colName]),
+                            'auto_increment' => (bool) ($row['auto_increment'] ?? false),
+                            'comment'        => (string) ($row['comment'] ?? ''),
+                        ];
+                    }
+
+                    if ($cols !== []) {
+                        return $cols;
+                    }
+                }
+            } catch (Throwable $e) {
+                // Fall through to SQL fallback.
             }
-        } catch (Throwable $e) {
-            // Fall through to SQL fallback.
         }
 
         $cols = [];
@@ -1222,30 +1273,36 @@ class DatabaseTerminal
      *
      * @param string $connName Laravel DB connection name.
      * @param string $driver   Database driver name.
-     * @param string $table    Validated table name.
+     * @param string $table    Validated physical table name.
      *
      * @return array<int, array<string, mixed>>
      */
     protected function fetchTableIndexes(string $connName, string $driver, string $table): array
     {
-        try {
-            $schemaBuilder = Schema::connection($connName);
-            if (method_exists($schemaBuilder, 'getIndexes')) {
-                $indexes = [];
-                foreach ($schemaBuilder->getIndexes($table) as $index) {
-                    $row = is_array($index) ? $index : (array) $index;
-                    $indexes[] = [
-                        'name'    => (string) ($row['name'] ?? ''),
-                        'columns' => array_values(array_map('strval', (array) ($row['columns'] ?? []))),
-                        'unique'  => (bool) ($row['unique'] ?? false),
-                        'primary' => (bool) ($row['primary'] ?? false),
-                    ];
-                }
+        $unprefixed = $this->resolveUnprefixedTable($connName, $table);
 
-                return $indexes;
+        if ($unprefixed !== null) {
+            try {
+                $schemaBuilder = Schema::connection($connName);
+                if (method_exists($schemaBuilder, 'getIndexes')) {
+                    $indexes = [];
+                    foreach ($schemaBuilder->getIndexes($unprefixed) as $index) {
+                        $row = is_array($index) ? $index : (array) $index;
+                        $indexes[] = [
+                            'name'    => (string) ($row['name'] ?? ''),
+                            'columns' => array_values(array_map('strval', (array) ($row['columns'] ?? []))),
+                            'unique'  => (bool) ($row['unique'] ?? false),
+                            'primary' => (bool) ($row['primary'] ?? false),
+                        ];
+                    }
+
+                    if ($indexes !== []) {
+                        return $indexes;
+                    }
+                }
+            } catch (Throwable $e) {
+                // Fall through to driver-specific SQL fallback.
             }
-        } catch (Throwable $e) {
-            // Fall through to empty array on unsupported versions.
         }
 
         if (in_array($driver, ['mysql', 'mariadb'], true)) {
@@ -1275,6 +1332,42 @@ class DatabaseTerminal
             }
         }
 
+        if ($driver === 'sqlite') {
+            try {
+                $conn = DB::connection($connName);
+                $quoted = $this->quoteIdentifier($table, $driver);
+                $indexes = [];
+
+                foreach ($conn->select("PRAGMA index_list({$quoted})") as $row) {
+                    $arr = (array) $row;
+                    $idxName = (string) ($arr['name'] ?? '');
+                    if ($idxName === '') {
+                        continue;
+                    }
+
+                    $idxQuoted = $this->quoteIdentifier($idxName, $driver);
+                    $cols = [];
+                    foreach ($conn->select("PRAGMA index_info({$idxQuoted})") as $colRow) {
+                        $colName = (string) (((array) $colRow)['name'] ?? '');
+                        if ($colName !== '') {
+                            $cols[] = $colName;
+                        }
+                    }
+
+                    $indexes[] = [
+                        'name'    => $idxName,
+                        'columns' => $cols,
+                        'unique'  => ((int) ($arr['unique'] ?? 0)) === 1,
+                        'primary' => ((string) ($arr['origin'] ?? '')) === 'pk',
+                    ];
+                }
+
+                return $indexes;
+            } catch (Throwable $e) {
+                return [];
+            }
+        }
+
         return [];
     }
 
@@ -1282,17 +1375,23 @@ class DatabaseTerminal
      * Fetch foreign key metadata for a validated table.
      *
      * @param string $connName Laravel DB connection name.
-     * @param string $table    Validated table name.
+     * @param string $table    Validated physical table name.
      *
      * @return array<int, array<string, mixed>>
      */
     protected function fetchTableForeignKeys(string $connName, string $table): array
     {
+        $unprefixed = $this->resolveUnprefixedTable($connName, $table);
+
+        if ($unprefixed === null) {
+            return [];
+        }
+
         try {
             $schemaBuilder = Schema::connection($connName);
             if (method_exists($schemaBuilder, 'getForeignKeys')) {
                 $fks = [];
-                foreach ($schemaBuilder->getForeignKeys($table) as $fk) {
+                foreach ($schemaBuilder->getForeignKeys($unprefixed) as $fk) {
                     $row = is_array($fk) ? $fk : (array) $fk;
                     $fks[] = [
                         'name'            => (string) ($row['name'] ?? ''),

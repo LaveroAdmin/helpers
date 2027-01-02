@@ -194,8 +194,11 @@
     .la-db-results-table thead th {
         position: sticky;
         top: 0;
-        z-index: 2;
-        background: var(--la-table-head-bg);
+        z-index: 4;
+        background-color: var(--la-surface-subtle) !important;
+        --bs-table-bg: var(--la-surface-subtle);
+        --bs-table-accent-bg: var(--la-surface-subtle);
+        box-shadow: inset 0 -1px 0 var(--la-border-strong);
         border-bottom: 1px solid var(--la-border-strong);
         white-space: nowrap;
         cursor: pointer;
@@ -208,7 +211,9 @@
 
     .la-db-results-table thead th:hover {
         color: var(--la-text-strong);
-        background: var(--la-surface-subtle);
+        background-color: var(--la-surface-hover) !important;
+        --bs-table-bg: var(--la-surface-hover);
+        --bs-table-accent-bg: var(--la-surface-hover);
     }
 
     .la-db-results-table tbody td {
@@ -291,10 +296,14 @@
     }
 
     .la-db-table-row {
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 6px;
+        gap: 8px;
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
         padding: 7px 10px;
         cursor: pointer;
         transition: background-color 0.12s ease;
@@ -308,7 +317,18 @@
         background: var(--la-primary-soft-bg);
     }
 
+    .la-db-table-main {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        flex: 1 1 0;
+        overflow: hidden;
+    }
+
     .la-db-table-name {
+        flex: 1 1 0;
+        min-width: 0;
         font-family: var(--la-font-mono);
         font-size: 0.8rem;
         font-weight: 600;
@@ -319,9 +339,51 @@
     }
 
     .la-db-table-meta {
-        font-size: 0.69rem;
+        flex-shrink: 0;
+        font-size: 0.7rem;
         color: var(--la-text-muted);
         white-space: nowrap;
+        transition: opacity 0.12s ease;
+    }
+
+    .la-db-table-browse-btn {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 2;
+        opacity: 0;
+        pointer-events: none;
+        background: var(--la-surface-elevated);
+        border-color: var(--la-border-strong);
+        box-shadow: -10px 0 12px var(--la-surface-hover);
+        transition: opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .la-db-table-row:hover .la-db-table-meta,
+    .la-db-table-row:focus-within .la-db-table-meta {
+        opacity: 0;
+    }
+
+    .la-db-table-row:hover .la-db-table-browse-btn,
+    .la-db-table-row:focus-within .la-db-table-browse-btn {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .la-db-table-row.is-expanded .la-db-table-browse-btn {
+        box-shadow: -10px 0 12px var(--la-surface);
+    }
+
+    @media (hover: none) {
+        .la-db-table-row {
+            padding-right: 36px;
+        }
+        .la-db-table-browse-btn {
+            opacity: 1;
+            pointer-events: auto;
+            box-shadow: none;
+        }
     }
 
     .la-db-table-detail {
@@ -1258,15 +1320,14 @@
 
                 html += '<div class="la-db-table-item">';
                 html += '<div class="la-db-table-row' + (expanded ? ' is-expanded' : '') + '" data-table-toggle="' + escapeHtml(t.name) + '">'
-                    + '<div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">'
-                    + '<i class="' + (expanded ? 'icon-chevron-down' : 'icon-chevron-right') + ' small text-muted"></i>'
-                    + '<i class="icon-table text-muted small"></i>'
+                    + '<div class="la-db-table-main">'
+                    + '<i class="' + (expanded ? 'icon-chevron-down' : 'icon-chevron-right') + ' small text-muted flex-shrink-0"></i>'
+                    + '<i class="icon-table text-muted small flex-shrink-0"></i>'
                     + '<span class="la-db-table-name" title="' + escapeHtml(t.name) + '">' + escapeHtml(t.name) + '</span>'
                     + '</div>'
-                    + '<div class="d-flex align-items-center gap-1 flex-shrink-0">'
-                    + (metaParts.length ? '<span class="la-db-table-meta la-tabular d-none d-sm-inline">' + escapeHtml(metaParts.join(' · ')) + '</span>' : '')
-                    + '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-table-browse="' + escapeHtml(t.name) + '" title="' + escapeHtml(i18n.browse_table) + '"><i class="icon-play" style="font-size:.66rem;"></i></button>'
-                    + '</div></div>';
+                    + (metaParts.length ? '<span class="la-db-table-meta la-tabular">' + escapeHtml(metaParts.join(' · ')) + '</span>' : '')
+                    + '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 la-db-table-browse-btn" data-table-browse="' + escapeHtml(t.name) + '" title="' + escapeHtml(i18n.browse_table) + '"><i class="icon-play" style="font-size:.66rem;"></i></button>'
+                    + '</div>';
 
                 if (expanded) {
                     const detail = state.tableCache.get(state.connection + '::' + t.name);
@@ -1278,6 +1339,9 @@
                     } else {
                         if (detail.row_count != null) {
                             html += '<div class="small text-muted mb-1 la-tabular">' + escapeHtml(formatTemplate(i18n.rows_returned, { count: detail.row_count })) + '</div>';
+                        }
+                        if (!(detail.columns || []).length) {
+                            html += '<div class="small text-muted py-1">' + escapeHtml(i18n.no_matches) + '</div>';
                         }
                         (detail.columns || []).forEach(function (col) {
                             html += '<div class="la-db-col-row" data-insert-col="' + escapeHtml(col.name) + '" title="' + escapeHtml(i18n.insert_identifier) + '">'
