@@ -34,6 +34,8 @@ class Helpers extends Extension
         parent::routes(function ($router) {
             /* @var \Illuminate\Routing\Router $router */
             $router->get('helpers/terminal/database', 'LaveroAdmin\Admin\Helpers\Controllers\TerminalController@database');
+            $router->get('helpers/terminal/database/schema', 'LaveroAdmin\Admin\Helpers\Controllers\TerminalController@databaseSchema')->name('helpers.database.schema');
+            $router->get('helpers/terminal/database/table', 'LaveroAdmin\Admin\Helpers\Controllers\TerminalController@databaseTable')->name('helpers.database.table');
             $router->post('helpers/terminal/database', 'LaveroAdmin\Admin\Helpers\Controllers\TerminalController@runDatabase');
             $router->get('helpers/terminal/artisan', 'LaveroAdmin\Admin\Helpers\Controllers\TerminalController@artisan');
             $router->get('helpers/terminal/artisan/commands', 'LaveroAdmin\Admin\Helpers\Controllers\TerminalController@artisanCommands')->name('helpers.artisan.commands');

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LaveroAdmin\Admin\Helpers\Support\ArtisanCatalog;
+use LaveroAdmin\Admin\Helpers\Support\DatabaseTerminal;
 use LaveroAdmin\Admin\Layout\Content;
 use MongoDB\Driver\Command;
 use MongoDB\Driver\Manager;
@@ -185,21 +186,121 @@ class TerminalController extends Controller
         return $this->renderException(new Exception($message));
     }
 
+    /**
+     * Render the interactive Database Terminal workbench screen.
+     *
+     * @param Content $content LaveroAdmin layout content builder.
+     *
+     * @return Content
+     */
     public function database(Content $content)
     {
+        $terminal = new DatabaseTerminal();
+
         $content->header(trans('lavero-admin-helpers::helpers.database_terminal'));
-        $content->row(view('lavero-admin-helpers::database', ['connections' => $this->connections()]));
+        $content->row(view('lavero-admin-helpers::database', [
+            'connections'      => $terminal->connections(),
+            'readonlyEnforced' => $terminal->isReadOnlyEnforced(),
+            'runUrl'           => admin_url('helpers/terminal/database'),
+            'schemaUrl'        => admin_url('helpers/terminal/database/schema'),
+            'tableUrl'         => admin_url('helpers/terminal/database/table'),
+        ]));
 
         return $content;
     }
 
+    /**
+     * Return schema tables (SQL) or sample keys and server stats (Redis) as JSON.
+     *
+     * @return JsonResponse
+     */
+    public function databaseSchema(): JsonResponse
+    {
+        $terminal = new DatabaseTerminal();
+        $connection = (string) Request::query('c', '');
+
+        try {
+            $schema = $terminal->listSchema($connection);
+
+            return response()->json([
+                'status' => true,
+                'schema' => $schema,
+            ], 200, [], JSON_INVALID_UTF8_SUBSTITUTE);
+        } catch (Throwable $e) {
+            return response()->json([
+                'status'  => false,
+                'message' => $e->getMessage(),
+            ], 200, [], JSON_INVALID_UTF8_SUBSTITUTE);
+        }
+    }
+
+    /**
+     * Return column, index, foreign key, and row count metadata for a validated table.
+     *
+     * @return JsonResponse
+     */
+    public function databaseTable(): JsonResponse
+    {
+        $terminal = new DatabaseTerminal();
+        $connection = (string) Request::query('c', '');
+        $table = (string) Request::query('table', '');
+
+        try {
+            $info = $terminal->describeTable($connection, $table);
+
+            return response()->json([
+                'status' => true,
+                'table'  => $info,
+            ], 200, [], JSON_INVALID_UTF8_SUBSTITUTE);
+        } catch (Throwable $e) {
+            return response()->json([
+                'status'  => false,
+                'message' => $e->getMessage(),
+            ], 200, [], JSON_INVALID_UTF8_SUBSTITUTE);
+        }
+    }
+
+    /**
+     * Execute a database or Redis query returning structured JSON or legacy HTML.
+     *
+     * @return JsonResponse|string
+     */
     public function runDatabase()
     {
-        $query = Request::get('q');
+        $terminal = new DatabaseTerminal();
+        $query = (string) Request::input('q', '');
+        $connection = (string) Request::input('c', 'db:'.config('database.default'));
+        $wantsJson = Request::input('format') === 'json' || Request::expectsJson();
 
-        $connection = Request::get('c', config('database.default'));
+        $result = $terminal->execute($connection, $query, [
+            'readonly' => Request::boolean('readonly', false),
+            'limit'    => (int) Request::input('limit', 100),
+            'explain'  => Request::boolean('explain', false),
+        ]);
 
-        return $this->dispatchQuery($connection, $query);
+        if ($wantsJson) {
+            return response()->json($result, 200, [], JSON_INVALID_UTF8_SUBSTITUTE);
+        }
+
+        if (empty($result['status'])) {
+            return $this->renderException(new Exception((string) ($result['message'] ?? 'Query failed.')));
+        }
+
+        $text = (string) ($result['ascii_table'] ?? $result['message'] ?? '');
+        if (($result['result_type'] ?? '') === 'table') {
+            $sec = number_format(((float) ($result['duration_ms'] ?? 0)) / 1000, 2);
+            $count = (int) ($result['row_count'] ?? 0);
+
+            return sprintf(
+                "<pre>%s \n%d %s in set (%s sec)</pre>\r\n",
+                e($text),
+                $count,
+                $count === 1 ? 'row' : 'rows',
+                $sec
+            );
+        }
+
+        return sprintf('<pre>%s</pre>', e($text));
     }
 
     protected function getDumpedHtml($var)

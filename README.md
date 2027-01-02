@@ -1,6 +1,6 @@
 # Helpers for LaveroAdmin
 
-Developer utilities for LaveroAdmin providing a **Scaffold** generator, interactive **Artisan command explorer & parameter builder**, **Database terminal**, and **Route list** inspector.
+Developer utilities for LaveroAdmin providing a **Scaffold** generator, interactive **Artisan command explorer & parameter builder**, **Database terminal & schema explorer**, and **Route list** inspector.
 
 ## Requirements
 
@@ -25,22 +25,22 @@ php artisan vendor:publish --tag=lavero-admin-helpers-lang
 
 ## Features
 
-- **Interactive Artisan Terminal:** Searchable, grouped command explorer with live command count, hidden command toggle, catalog refresh, favorites, and execution history (with builder state restore and one-click re-run)
-- **Full Parameter Builder:** Visual editors for required/optional/array arguments, boolean flags, negatable options (`--flag` / `--no-flag`), required-value and optional-value options (single and repeatable), smart autocomplete presets (database connections, cache stores, disks, queue connections, publish tags/providers, environments), and global Artisan options (`--no-interaction`, `--ansi`, `-v`/`-vv`/`-vvv`, `--quiet`, `--env`)
-- **Live CLI Sync & ANSI Output:** Real-time synchronized `php artisan ...` input bar with custom CLI editing mode, shell-style quote tokenization, safe ANSI color rendering, copy command/output actions, and line-wrap toggle
+- **Interactive Artisan Terminal:** Searchable, grouped command explorer with live command count, hidden command toggle, catalog refresh, favorites, execution history, and a viewport-locked workbench keeping the CLI bar and ANSI console output always visible
+- **Full Artisan Parameter Builder:** Visual editors for required/optional/array arguments, boolean flags, negatable options (`--flag` / `--no-flag`), required-value and optional-value options (single and repeatable), smart autocomplete presets, and global Artisan options (`--no-interaction`, `--ansi`, `-v`/`-vv`/`-vvv`, `--quiet`, `--env`)
+- **Database Terminal & Schema Explorer:** Viewport-locked SQL/Redis/MongoDB workbench with lazy-loaded table, column, index, and foreign-key inspection, non-blocking Redis `SCAN` key browser, multi-line editor with snippets and selection execution, `EXPLAIN`, Read-Only safety mode, destructive statement confirmation, sortable/filterable Table/JSON/Text views, Cell Inspector modal, CSV/JSON export, saved queries, and per-connection history
 - **Scaffold Generator:** Generate migrations, models, controllers, and optional admin menu items with drag-and-drop field reordering
-- **Database Terminal:** Run queries directly against configured SQL, MongoDB, and Redis connections
 - **Route List Inspector:** Browse and filter registered application routes, methods, actions, and middleware
 - **Full Localization:** English and Russian (`en` / `ru`)
 
 ## Configuration
 
-Enable the extension only in local development environments and customize blocked Artisan commands in `config/admin.php`:
+Enable the extension only in local development environments and customize safety settings in `config/admin.php`:
 
 ```php
 'extensions' => [
     'helpers' => [
         'enable' => env('APP_ENV') === 'local',
+        'database_readonly' => false,
         'blocked_artisan_commands' => [
             'tinker',
             'db:wipe',
@@ -61,7 +61,9 @@ After importing, the extension registers the following routes under your admin p
 - `/helpers/scaffold` — Scaffold generator
 - `/helpers/terminal/artisan` — Interactive Artisan terminal and parameter builder
 - `/helpers/terminal/artisan/commands` — JSON endpoint to refresh the Artisan command catalog
-- `/helpers/terminal/database` — Database terminal
+- `/helpers/terminal/database` — Interactive Database terminal
+- `/helpers/terminal/database/schema` — JSON endpoint for SQL tables or Redis sample keys and stats
+- `/helpers/terminal/database/table` — JSON endpoint for table columns, indexes, and foreign keys
 - `/helpers/routes` — Application route inspector
 
 ## Documentation
