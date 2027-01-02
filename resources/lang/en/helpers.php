@@ -122,4 +122,8 @@ return [
     'artisan_options_count'          => ':count opts',
     'artisan_env_badge'              => 'Env',
     'artisan_cli_placeholder'        => 'Select a command or type arguments...',
+    'artisan_parameters'             => 'Parameters',
+    'artisan_toggle_params'          => 'Show/hide parameters',
+    'artisan_expand_console'         => 'Expand console',
+    'artisan_restore_console'        => 'Restore split view',
 ];

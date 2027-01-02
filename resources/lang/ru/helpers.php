@@ -122,4 +122,8 @@ return [
     'artisan_options_count'          => ':count опц.',
     'artisan_env_badge'              => 'Env',
     'artisan_cli_placeholder'        => 'Выберите команду или введите аргументы...',
+    'artisan_parameters'             => 'Параметры',
+    'artisan_toggle_params'          => 'Показать/скрыть параметры',
+    'artisan_expand_console'         => 'Развернуть консоль',
+    'artisan_restore_console'        => 'Вернуть разделённый вид',
 ];

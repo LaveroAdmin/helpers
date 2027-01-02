@@ -83,6 +83,10 @@
         'options_count'           => trans('lavero-admin-helpers::helpers.artisan_options_count'),
         'remove'                  => trans('lavero-admin-helpers::helpers.remove'),
         'clear'                   => trans('lavero-admin-helpers::helpers.clear'),
+        'parameters'              => trans('lavero-admin-helpers::helpers.artisan_parameters'),
+        'toggle_params'           => trans('lavero-admin-helpers::helpers.artisan_toggle_params'),
+        'expand_console'          => trans('lavero-admin-helpers::helpers.artisan_expand_console'),
+        'restore_console'         => trans('lavero-admin-helpers::helpers.artisan_restore_console'),
     ];
     $config = [
         'runUrl'      => $runUrl,
@@ -106,10 +110,133 @@
         --la-art-console-fg: #e2e8f0;
     }
 
+    .la-art-toolbar {
+        padding: 8px 14px;
+        margin-bottom: 12px;
+    }
+
+    /* Viewport-locked workbench on desktop */
+    .la-art-workbench {
+        display: grid;
+        grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+        gap: 12px;
+        align-items: stretch;
+        min-height: 460px;
+    }
+
+    .la-art-explorer-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        min-width: 0;
+        margin-bottom: 0;
+    }
+
+    .la-art-explorer-top {
+        flex-shrink: 0;
+        padding: 10px 12px 8px;
+    }
+
     .la-art-explorer-list {
-        max-height: 640px;
+        flex: 1 1 0;
+        min-height: 0;
         overflow-y: auto;
         overflow-x: hidden;
+    }
+
+    .la-art-explorer-footer {
+        flex-shrink: 0;
+        padding: 8px 12px;
+    }
+
+    .la-art-workspace {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        min-width: 0;
+        gap: 12px;
+    }
+
+    .la-art-builder-card {
+        flex: 0 1 auto;
+        max-height: 54%;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        margin-bottom: 0;
+    }
+
+    .la-art-workspace.is-console-maximized .la-art-builder-card {
+        max-height: none;
+        flex-shrink: 0;
+    }
+
+    .la-art-workspace.is-console-maximized .la-art-params-scroll {
+        display: none !important;
+    }
+
+    .la-art-builder-header {
+        flex-shrink: 0;
+        padding: 8px 12px;
+        gap: 8px;
+    }
+
+    .la-art-header-desc {
+        max-width: 340px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .la-art-cli-zone {
+        flex-shrink: 0;
+        padding: 8px 12px;
+        background: var(--la-card-footer-bg);
+        border-top: 1px solid var(--la-border);
+    }
+
+    .la-art-params-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 10px 12px;
+        border-top: 1px solid var(--la-border);
+    }
+
+    .la-art-console-card {
+        flex: 1 1 0;
+        min-height: 200px;
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 0;
+    }
+
+    .la-art-console-header {
+        flex-shrink: 0;
+        padding: 8px 12px;
+    }
+
+    .la-art-console-body {
+        flex: 1 1 0;
+        min-height: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .la-art-console-wrap {
+        flex: 1 1 0;
+        min-height: 0;
+        height: 100%;
+        background: var(--la-console-bg);
+        color: var(--la-art-console-fg);
+        border: 0;
+        border-radius: 0 0 var(--la-radius-lg) var(--la-radius-lg);
+        overflow: auto;
+        padding: 12px 14px;
     }
 
     .la-art-group-header {
@@ -120,13 +247,13 @@
         align-items: center;
         justify-content: space-between;
         width: 100%;
-        padding: 7px 12px;
+        padding: 6px 12px;
         border: 0;
         border-top: 1px solid var(--la-border);
         border-bottom: 1px solid var(--la-border);
         background: var(--la-surface-subtle);
         color: var(--la-text-secondary);
-        font-size: 0.76rem;
+        font-size: 0.74rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
@@ -147,7 +274,7 @@
         display: flex;
         align-items: flex-start;
         gap: 8px;
-        padding: 9px 12px;
+        padding: 7px 12px;
         border-bottom: 1px solid var(--la-border);
         cursor: pointer;
         transition: background-color 0.12s ease, border-color 0.12s ease;
@@ -177,19 +304,19 @@
 
     .la-art-cmd-name {
         font-family: var(--la-font-mono);
-        font-size: 0.82rem;
+        font-size: 0.8rem;
         font-weight: 600;
         color: var(--la-text-strong);
         word-break: break-word;
     }
 
     .la-art-cmd-desc {
-        font-size: 0.76rem;
+        font-size: 0.74rem;
         color: var(--la-text-muted);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        margin-top: 2px;
+        margin-top: 1px;
     }
 
     .la-art-star-btn {
@@ -217,19 +344,19 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        font-size: 0.76rem;
+        font-size: 0.73rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
         color: var(--la-text-muted);
-        margin-bottom: 10px;
+        margin-bottom: 6px;
     }
 
     .la-art-arg-card,
     .la-art-opt-row {
         border: 1px solid var(--la-border);
         border-radius: var(--la-radius-md);
-        padding: 10px 12px;
+        padding: 8px 10px;
         background: var(--la-surface);
         transition: border-color 0.14s ease, background-color 0.14s ease;
     }
@@ -242,15 +369,15 @@
 
     .la-art-flag-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 8px;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 6px;
     }
 
     .la-art-flag-card {
         display: flex;
         align-items: flex-start;
-        gap: 8px;
-        padding: 9px 11px;
+        gap: 7px;
+        padding: 7px 9px;
         border: 1px solid var(--la-border);
         border-radius: var(--la-radius-md);
         background: var(--la-surface);
@@ -278,7 +405,7 @@
         background: var(--la-surface-subtle);
         border: 1px solid var(--la-border);
         border-radius: var(--la-radius-md);
-        padding: 12px 14px;
+        padding: 10px 12px;
     }
 
     .la-art-blocked-box {
@@ -286,20 +413,20 @@
         border: 1px solid var(--la-warning-soft-border);
         color: var(--la-warning-soft-text);
         border-radius: var(--la-radius-md);
-        padding: 10px 14px;
-        font-size: 0.84rem;
+        padding: 8px 12px;
+        font-size: 0.82rem;
     }
 
     .la-art-global-panel {
         background: var(--la-surface-subtle);
         border: 1px solid var(--la-border);
         border-radius: var(--la-radius-md);
-        padding: 12px;
+        padding: 10px 12px;
     }
 
     .la-art-cli-bar .input-group-text {
         font-family: var(--la-font-mono);
-        font-size: 0.82rem;
+        font-size: 0.81rem;
         font-weight: 600;
         background: var(--la-surface-subtle);
         color: var(--la-text-secondary);
@@ -308,23 +435,12 @@
 
     .la-art-cli-input {
         font-family: var(--la-font-mono);
-        font-size: 0.84rem;
-    }
-
-    .la-art-console-wrap {
-        background: var(--la-console-bg);
-        color: var(--la-art-console-fg);
-        border: 1px solid var(--la-console-border);
-        border-radius: var(--la-radius-md);
-        min-height: 220px;
-        max-height: 520px;
-        overflow: auto;
-        padding: 12px 14px;
+        font-size: 0.83rem;
     }
 
     .la-art-run-entry {
-        padding-bottom: 14px;
-        margin-bottom: 14px;
+        padding-bottom: 12px;
+        margin-bottom: 12px;
         border-bottom: 1px solid rgba(148, 163, 184, 0.22);
     }
 
@@ -340,16 +456,16 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
         font-family: var(--la-font-mono);
-        font-size: 0.78rem;
+        font-size: 0.77rem;
     }
 
     .la-art-run-pre {
         margin: 0;
         font-family: var(--la-font-mono);
-        font-size: 0.8rem;
-        line-height: 1.55;
+        font-size: 0.79rem;
+        line-height: 1.5;
         color: var(--la-art-console-fg);
         white-space: pre;
         overflow-x: auto;
@@ -366,7 +482,7 @@
         color: #cbd5e1;
         border-radius: 5px;
         padding: 2px 7px;
-        font-size: 0.72rem;
+        font-size: 0.71rem;
         font-family: inherit;
         cursor: pointer;
     }
@@ -379,7 +495,7 @@
 
     .la-art-kbd {
         font-family: var(--la-font-mono);
-        font-size: 0.69rem;
+        font-size: 0.68rem;
         padding: 1px 5px;
         border-radius: 4px;
         border: 1px solid var(--la-border-strong);
@@ -388,7 +504,7 @@
     }
 
     .la-art-hist-item {
-        padding: 9px 12px;
+        padding: 8px 12px;
         border-bottom: 1px solid var(--la-border);
         transition: background-color 0.12s ease;
     }
@@ -403,7 +519,7 @@
 
     .la-art-hist-cmd {
         font-family: var(--la-font-mono);
-        font-size: 0.78rem;
+        font-size: 0.77rem;
         color: var(--la-text-strong);
         word-break: break-all;
         cursor: pointer;
@@ -413,17 +529,24 @@
         text-decoration: underline;
     }
 
+    .la-art-quick-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
     .la-art-quick-chip {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 5px 10px;
+        gap: 4px;
+        padding: 3px 9px;
         border-radius: var(--la-radius-sm);
         border: 1px solid var(--la-border);
         background: var(--la-surface-elevated);
         color: var(--la-text-strong);
         font-family: var(--la-font-mono);
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         cursor: pointer;
         transition: border-color 0.14s ease, background-color 0.14s ease;
     }
@@ -435,6 +558,17 @@
 
     .la-art-array-row + .la-art-array-row {
         margin-top: 6px;
+    }
+
+    .la-art-console-empty {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 6px;
+        padding: 18px 16px;
     }
 
     /* Safe ANSI SGR color classes (rendered inside dark --la-console-bg) */
@@ -475,10 +609,39 @@
     .la-ansi-bg-106 { background-color: rgba(6, 182, 212, 0.42); }
     .la-ansi-bg-107 { background-color: rgba(248, 250, 252, 0.28); }
 
-    @media (max-width: 767.98px) {
-        .la-art-explorer-list {
-            max-height: 280px;
+    @media (max-width: 991.98px) {
+        .la-art-workbench {
+            display: flex;
+            flex-direction: column;
+            height: auto !important;
+            min-height: 0;
         }
+        .la-art-explorer-card {
+            height: auto;
+        }
+        .la-art-explorer-list {
+            flex: none;
+            max-height: 240px;
+        }
+        .la-art-workspace {
+            height: auto;
+        }
+        .la-art-builder-card {
+            max-height: none;
+        }
+        .la-art-params-scroll {
+            max-height: 360px;
+        }
+        .la-art-console-wrap {
+            min-height: 240px;
+            max-height: 440px;
+        }
+        .la-art-header-desc {
+            display: none;
+        }
+    }
+
+    @media (max-width: 767.98px) {
         .la-art-flag-grid {
             grid-template-columns: 1fr;
         }
@@ -496,8 +659,8 @@
 </style>
 
 <div class="la-art-root" id="la-artisan-terminal">
-    <!-- Top Toolbar -->
-    <div class="la-toolbar">
+    <!-- Compact Top Toolbar -->
+    <div class="la-toolbar la-art-toolbar">
         <div class="la-toolbar-group">
             <span class="la-pill" id="la-art-env-pill">
                 <span class="la-dot {{ $isProd ? 'la-dot--warning' : 'la-dot--success' }}"></span>
@@ -524,132 +687,89 @@
         </div>
     </div>
 
-    <div class="row g-3 align-items-start">
+    <!-- Viewport-Locked Workbench -->
+    <div class="la-art-workbench" id="la-art-workbench">
         <!-- Left Column: Command Explorer -->
-        <div class="col-lg-4 col-xl-4">
-            <div class="card">
-                <div class="card-body pb-2">
-                    <div class="input-group input-group-sm mb-2">
-                        <span class="input-group-text"><i class="icon-search"></i></span>
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="la-art-search"
-                            autocomplete="off"
-                            placeholder="{{ trans('lavero-admin-helpers::helpers.artisan_search_placeholder') }}"
-                        >
-                        <button type="button" class="btn btn-outline-secondary d-none" id="la-art-search-clear" title="{{ trans('lavero-admin-helpers::helpers.artisan_clear_search') }}">
-                            <i class="icon-times"></i>
-                        </button>
-                        <span class="input-group-text d-none d-md-inline-flex"><span class="la-art-kbd">/</span></span>
-                    </div>
-
-                    <div class="d-flex align-items-center justify-content-between gap-2">
-                        <div class="la-segmented flex-grow-1" role="tablist" id="la-art-sidebar-tabs">
-                            <button type="button" class="la-segmented__item is-active flex-fill" data-tab="all" role="tab">
-                                {{ trans('lavero-admin-helpers::helpers.artisan_all') }}
-                            </button>
-                            <button type="button" class="la-segmented__item flex-fill" data-tab="favorites" role="tab">
-                                <i class="icon-star"></i>
-                                <span>{{ trans('lavero-admin-helpers::helpers.artisan_favorites') }}</span>
-                                <span class="la-segmented__meta la-tabular" id="la-art-fav-count">0</span>
-                            </button>
-                            <button type="button" class="la-segmented__item flex-fill" data-tab="history" role="tab">
-                                <i class="icon-history"></i>
-                                <span>{{ trans('lavero-admin-helpers::helpers.artisan_history') }}</span>
-                                <span class="la-segmented__meta la-tabular" id="la-art-hist-count">0</span>
-                            </button>
-                        </div>
-                    </div>
+        <div class="card la-art-explorer-card">
+            <div class="la-art-explorer-top">
+                <div class="input-group input-group-sm mb-2">
+                    <span class="input-group-text"><i class="icon-search"></i></span>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="la-art-search"
+                        autocomplete="off"
+                        placeholder="{{ trans('lavero-admin-helpers::helpers.artisan_search_placeholder') }}"
+                    >
+                    <button type="button" class="btn btn-outline-secondary d-none" id="la-art-search-clear" title="{{ trans('lavero-admin-helpers::helpers.artisan_clear_search') }}">
+                        <i class="icon-times"></i>
+                    </button>
+                    <span class="input-group-text d-none d-md-inline-flex"><span class="la-art-kbd">/</span></span>
                 </div>
 
-                <div class="la-art-explorer-list border-top" id="la-art-explorer-body"></div>
-
-                <div class="card-footer py-2 d-none justify-content-end" id="la-art-history-footer">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="la-art-clear-history">
-                        <i class="icon-trash me-1"></i>{{ trans('lavero-admin-helpers::helpers.artisan_clear_history') }}
+                <div class="la-segmented w-100" role="tablist" id="la-art-sidebar-tabs">
+                    <button type="button" class="la-segmented__item is-active flex-fill" data-tab="all" role="tab">
+                        {{ trans('lavero-admin-helpers::helpers.artisan_all') }}
+                    </button>
+                    <button type="button" class="la-segmented__item flex-fill" data-tab="favorites" role="tab">
+                        <i class="icon-star"></i>
+                        <span>{{ trans('lavero-admin-helpers::helpers.artisan_favorites') }}</span>
+                        <span class="la-segmented__meta la-tabular" id="la-art-fav-count">0</span>
+                    </button>
+                    <button type="button" class="la-segmented__item flex-fill" data-tab="history" role="tab">
+                        <i class="icon-history"></i>
+                        <span>{{ trans('lavero-admin-helpers::helpers.artisan_history') }}</span>
+                        <span class="la-segmented__meta la-tabular" id="la-art-hist-count">0</span>
                     </button>
                 </div>
             </div>
+
+            <div class="la-art-explorer-list border-top" id="la-art-explorer-body"></div>
+
+            <div class="card-footer la-art-explorer-footer d-none justify-content-end" id="la-art-history-footer">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="la-art-clear-history">
+                    <i class="icon-trash me-1"></i>{{ trans('lavero-admin-helpers::helpers.artisan_clear_history') }}
+                </button>
+            </div>
         </div>
 
-        <!-- Right Column: Parameter Builder + Live CLI + Console -->
-        <div class="col-lg-8 col-xl-8">
-            <div class="card">
-                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2" id="la-art-builder-header">
-                    <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
+        <!-- Right Column: Pinned CLI + Scrollable Parameters + Always-Visible Console -->
+        <div class="la-art-workspace" id="la-art-workspace">
+            <!-- Top Card: Command Header + Pinned CLI Bar + Scrollable Params -->
+            <div class="card la-art-builder-card">
+                <div class="card-header la-art-builder-header d-flex flex-wrap align-items-center justify-content-between" id="la-art-builder-header">
+                    <div class="d-flex flex-wrap align-items-center gap-2 min-w-0 flex-grow-1">
                         <i class="icon-terminal text-muted"></i>
-                        <span class="fw-semibold" id="la-art-header-title">{{ trans('lavero-admin-helpers::helpers.artisan_terminal') }}</span>
+                        <span class="fw-semibold small" id="la-art-header-title">{{ trans('lavero-admin-helpers::helpers.artisan_terminal') }}</span>
                         <code class="la-code d-none" id="la-art-header-cmd"></code>
                         <span id="la-art-header-badges" class="d-inline-flex flex-wrap gap-1"></span>
+                        <span id="la-art-header-desc" class="small text-muted la-art-header-desc d-none"></span>
                     </div>
-                    <div class="d-flex flex-wrap align-items-center gap-1 d-none" id="la-art-header-actions">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" id="la-art-header-fav" title="{{ trans('lavero-admin-helpers::helpers.artisan_favorite_add') }}">
+                    <div class="d-flex flex-wrap align-items-center gap-1 flex-shrink-0">
+                        <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="la-art-header-fav" title="{{ trans('lavero-admin-helpers::helpers.artisan_favorite_add') }}">
                             <i class="icon-star"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" id="la-art-header-help" title="{{ trans('lavero-admin-helpers::helpers.artisan_help') }}">
-                            <i class="icon-question-circle me-1"></i>{{ trans('lavero-admin-helpers::helpers.artisan_help') }}
+                        <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="la-art-header-help" title="{{ trans('lavero-admin-helpers::helpers.artisan_help') }}">
+                            <i class="icon-question-circle"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" id="la-art-header-reset" title="{{ trans('lavero-admin-helpers::helpers.artisan_reset_params') }}">
-                            <i class="icon-undo me-1"></i>{{ trans('lavero-admin-helpers::helpers.artisan_reset_params') }}
-                        </button>
-                    </div>
-                </div>
-
-                <div class="card-body">
-                    <!-- Dynamic Builder Content -->
-                    <div id="la-art-builder-body"></div>
-
-                    <!-- Global Options & Extra Raw Args -->
-                    <div class="mt-3 pt-3 border-top">
-                        <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2" id="la-art-global-toggle">
+                        <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" id="la-art-global-toggle" title="{{ trans('lavero-admin-helpers::helpers.artisan_global_options') }}">
                             <i class="icon-sliders-h"></i>
-                            <span>{{ trans('lavero-admin-helpers::helpers.artisan_global_options') }}</span>
                             <span id="la-art-global-summary" class="d-inline-flex flex-wrap gap-1"></span>
-                            <i class="icon-chevron-down small" id="la-art-global-chevron"></i>
                         </button>
-
-                        <div class="la-art-global-panel mt-2 d-none" id="la-art-global-panel">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-check form-switch mb-1" style="cursor:pointer;">
-                                        <input class="form-check-input" type="checkbox" id="la-art-glob-no-interaction" checked>
-                                        <span class="form-check-label fw-medium small">{{ trans('lavero-admin-helpers::helpers.artisan_no_interaction') }}</span>
-                                    </label>
-                                    <div class="small text-muted">{{ trans('lavero-admin-helpers::helpers.artisan_no_interaction_hint') }}</div>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-check form-switch mb-1" style="cursor:pointer;">
-                                        <input class="form-check-input" type="checkbox" id="la-art-glob-ansi" checked>
-                                        <span class="form-check-label fw-medium small">{{ trans('lavero-admin-helpers::helpers.artisan_ansi_colors') }}</span>
-                                    </label>
-                                </div>
-                                <div class="col-md-7">
-                                    <div class="small fw-medium mb-1">{{ trans('lavero-admin-helpers::helpers.artisan_verbosity') }}</div>
-                                    <div class="la-segmented" id="la-art-glob-verbosity">
-                                        <button type="button" class="la-segmented__item is-active" data-verbosity="normal">{{ trans('lavero-admin-helpers::helpers.artisan_verbosity_normal') }}</button>
-                                        <button type="button" class="la-segmented__item" data-verbosity="v">-v</button>
-                                        <button type="button" class="la-segmented__item" data-verbosity="vv">-vv</button>
-                                        <button type="button" class="la-segmented__item" data-verbosity="vvv">-vvv</button>
-                                        <button type="button" class="la-segmented__item" data-verbosity="quiet">{{ trans('lavero-admin-helpers::helpers.artisan_verbosity_quiet') }}</button>
-                                    </div>
-                                </div>
-                                <div class="col-md-5">
-                                    <label class="small fw-medium mb-1" for="la-art-glob-env">{{ trans('lavero-admin-helpers::helpers.artisan_env') }} (<code class="la-code">--env</code>)</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="la-art-glob-env" list="la-art-dl-environments" placeholder="{{ trans('lavero-admin-helpers::helpers.artisan_env_placeholder') }}">
-                                </div>
-                                <div class="col-12">
-                                    <label class="small fw-medium mb-1" for="la-art-glob-extra">{{ trans('lavero-admin-helpers::helpers.artisan_extra_args') }}</label>
-                                    <input type="text" class="form-control form-control-sm font-monospace" id="la-art-glob-extra" placeholder="{{ trans('lavero-admin-helpers::helpers.artisan_extra_args_placeholder') }}">
-                                </div>
-                            </div>
-                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="la-art-header-reset" title="{{ trans('lavero-admin-helpers::helpers.artisan_reset_params') }}">
+                            <i class="icon-undo"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary d-none d-inline-flex align-items-center gap-1" id="la-art-params-toggle" title="{{ trans('lavero-admin-helpers::helpers.artisan_toggle_params') }}">
+                            <i class="icon-chevron-up" id="la-art-params-chevron"></i>
+                            <span class="d-none d-xl-inline">{{ trans('lavero-admin-helpers::helpers.artisan_parameters') }}</span>
+                            <span class="la-badge la-badge--primary-soft la-tabular d-none" id="la-art-active-params-badge" style="padding:1px 5px;font-size:.66rem;">0</span>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Live CLI Bar & Primary CTA -->
-                <div class="card-footer">
-                    <div class="d-flex align-items-center justify-content-between mb-2 d-none" id="la-art-custom-cli-bar">
+                <!-- Pinned Live CLI Bar (always visible right under header) -->
+                <div class="la-art-cli-zone">
+                    <div class="d-flex align-items-center justify-content-between mb-1 d-none" id="la-art-custom-cli-bar">
                         <span class="la-badge la-badge--info">
                             <i class="icon-code"></i>{{ trans('lavero-admin-helpers::helpers.artisan_custom_cli_mode') }}
                         </span>
@@ -658,7 +778,7 @@
                         </button>
                     </div>
                     <div class="d-flex align-items-center gap-2 la-art-cli-bar">
-                        <div class="input-group flex-grow-1">
+                        <div class="input-group input-group-sm flex-grow-1">
                             <span class="input-group-text">php artisan</span>
                             <input
                                 type="text"
@@ -669,46 +789,90 @@
                                 placeholder="{{ trans('lavero-admin-helpers::helpers.artisan_cli_placeholder') }}"
                             >
                         </div>
-                        <div class="d-flex align-items-center gap-2 la-art-cli-actions flex-shrink-0">
-                            <button type="button" class="btn btn-outline-secondary" id="la-art-copy-cmd-btn" title="{{ trans('lavero-admin-helpers::helpers.artisan_copy_command') }}">
+                        <div class="d-flex align-items-center gap-1 la-art-cli-actions flex-shrink-0">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="la-art-copy-cmd-btn" title="{{ trans('lavero-admin-helpers::helpers.artisan_copy_command') }}">
                                 <i class="icon-copy"></i>
                             </button>
-                            <button type="button" class="btn btn-primary text-nowrap" id="la-art-run-btn">
+                            <button type="button" class="btn btn-sm btn-primary text-nowrap px-3" id="la-art-run-btn">
                                 <i class="icon-play me-1" id="la-art-run-icon"></i>
                                 <span id="la-art-run-label">{{ trans('lavero-admin-helpers::helpers.artisan_run_command') }}</span>
                             </button>
                         </div>
                     </div>
                 </div>
+
+                <!-- Scrollable Parameters, Global Options & Help Area -->
+                <div class="la-art-params-scroll" id="la-art-params-scroll">
+                    <div class="la-art-global-panel mb-2 d-none" id="la-art-global-panel">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-6">
+                                <label class="form-check form-switch mb-0" style="cursor:pointer;">
+                                    <input class="form-check-input" type="checkbox" id="la-art-glob-no-interaction" checked>
+                                    <span class="form-check-label fw-medium small">{{ trans('lavero-admin-helpers::helpers.artisan_no_interaction') }}</span>
+                                </label>
+                                <div class="small text-muted" style="font-size:.72rem;">{{ trans('lavero-admin-helpers::helpers.artisan_no_interaction_hint') }}</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-check form-switch mb-0" style="cursor:pointer;">
+                                    <input class="form-check-input" type="checkbox" id="la-art-glob-ansi" checked>
+                                    <span class="form-check-label fw-medium small">{{ trans('lavero-admin-helpers::helpers.artisan_ansi_colors') }}</span>
+                                </label>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="small fw-medium mb-1">{{ trans('lavero-admin-helpers::helpers.artisan_verbosity') }}</div>
+                                <div class="la-segmented" id="la-art-glob-verbosity">
+                                    <button type="button" class="la-segmented__item is-active" data-verbosity="normal">{{ trans('lavero-admin-helpers::helpers.artisan_verbosity_normal') }}</button>
+                                    <button type="button" class="la-segmented__item" data-verbosity="v">-v</button>
+                                    <button type="button" class="la-segmented__item" data-verbosity="vv">-vv</button>
+                                    <button type="button" class="la-segmented__item" data-verbosity="vvv">-vvv</button>
+                                    <button type="button" class="la-segmented__item" data-verbosity="quiet">{{ trans('lavero-admin-helpers::helpers.artisan_verbosity_quiet') }}</button>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="small fw-medium mb-1" for="la-art-glob-env">{{ trans('lavero-admin-helpers::helpers.artisan_env') }} (<code class="la-code">--env</code>)</label>
+                                <input type="text" class="form-control form-control-sm font-monospace" id="la-art-glob-env" list="la-art-dl-environments" placeholder="{{ trans('lavero-admin-helpers::helpers.artisan_env_placeholder') }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="small fw-medium mb-1" for="la-art-glob-extra">{{ trans('lavero-admin-helpers::helpers.artisan_extra_args') }}</label>
+                                <input type="text" class="form-control form-control-sm font-monospace" id="la-art-glob-extra" placeholder="{{ trans('lavero-admin-helpers::helpers.artisan_extra_args_placeholder') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="la-art-builder-body"></div>
+                </div>
             </div>
 
-            <!-- Console Output Card -->
-            <div class="card mt-3">
-                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <!-- Bottom Card: Always-Visible Console Output -->
+            <div class="card la-art-console-card">
+                <div class="card-header la-art-console-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <i class="icon-terminal text-muted"></i>
-                        <h3 class="card-title mb-0">{{ trans('lavero-admin-helpers::helpers.artisan_output') }}</h3>
+                        <h3 class="card-title mb-0 small fw-semibold">{{ trans('lavero-admin-helpers::helpers.artisan_output') }}</h3>
                         <span id="la-art-last-status" class="d-none"></span>
                         <span id="la-art-last-meta" class="small text-muted la-tabular"></span>
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-1">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" id="la-art-wrap-btn" title="{{ trans('lavero-admin-helpers::helpers.artisan_wrap_lines') }}">
-                            <i class="icon-code me-1"></i>{{ trans('lavero-admin-helpers::helpers.artisan_wrap_lines') }}
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" id="la-art-wrap-btn" title="{{ trans('lavero-admin-helpers::helpers.artisan_wrap_lines') }}">
+                            <i class="icon-code me-1"></i><span class="d-none d-sm-inline">{{ trans('lavero-admin-helpers::helpers.artisan_wrap_lines') }}</span>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" id="la-art-copy-output-btn" disabled>
-                            <i class="icon-copy me-1"></i>{{ trans('lavero-admin-helpers::helpers.artisan_copy_output') }}
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" id="la-art-copy-output-btn" disabled title="{{ trans('lavero-admin-helpers::helpers.artisan_copy_output') }}">
+                            <i class="icon-copy me-1"></i><span class="d-none d-sm-inline">{{ trans('lavero-admin-helpers::helpers.artisan_copy_output') }}</span>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" id="la-art-clear-console-btn">
-                            <i class="icon-trash me-1"></i>{{ trans('lavero-admin-helpers::helpers.clear') }}
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" id="la-art-clear-console-btn" title="{{ trans('lavero-admin-helpers::helpers.clear') }}">
+                            <i class="icon-trash me-1"></i><span class="d-none d-sm-inline">{{ trans('lavero-admin-helpers::helpers.clear') }}</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" id="la-art-expand-console-btn" title="{{ trans('lavero-admin-helpers::helpers.artisan_expand_console') }}">
+                            <i class="icon-expand" id="la-art-expand-console-icon"></i>
                         </button>
                     </div>
                 </div>
-                <div class="card-body">
+                <div class="card-body la-art-console-body">
                     <div class="la-art-console-wrap is-wrapped" id="la-art-console">
-                        <div class="la-empty py-4" id="la-art-console-empty">
-                            <div class="la-empty__icon"><i class="icon-terminal"></i></div>
-                            <div class="la-empty__title" style="color:#f1f5f9;">{{ trans('lavero-admin-helpers::helpers.artisan_output_empty_title') }}</div>
-                            <div class="la-empty__desc" style="color:#94a3b8;">{{ trans('lavero-admin-helpers::helpers.artisan_output_empty_desc') }}</div>
+                        <div class="la-art-console-empty" id="la-art-console-empty">
+                            <div class="la-empty__icon" style="width:40px;height:40px;font-size:1.05rem;"><i class="icon-terminal"></i></div>
+                            <div class="fw-semibold" style="color:#f1f5f9;font-size:.92rem;">{{ trans('lavero-admin-helpers::helpers.artisan_output_empty_title') }}</div>
+                            <div class="small" style="color:#94a3b8;max-width:420px;">{{ trans('lavero-admin-helpers::helpers.artisan_output_empty_desc') }}</div>
                         </div>
                     </div>
                 </div>
@@ -780,7 +944,7 @@
         return '"' + str.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\$/g, '\\$').replace(/`/g, '\\`') + '"';
     }
 
-    function copyText(text, button, labelDefault, labelCopied) {
+    function copyText(text, button, labelCopied) {
         const done = function () {
             if (!button) return;
             const orig = button.innerHTML;
@@ -841,9 +1005,22 @@
         return '';
     }
 
+    window.__laUpdateArtisanHeight = function () {
+        const wb = document.getElementById('la-art-workbench');
+        if (!wb) return;
+        if (window.innerWidth < 992) {
+            wb.style.height = '';
+            return;
+        }
+        const rect = wb.getBoundingClientRect();
+        const available = Math.max(460, Math.floor(window.innerHeight - rect.top - 20));
+        wb.style.height = available + 'px';
+    };
+
     window.__laInitArtisanTerminal = function () {
         const root = document.getElementById('la-artisan-terminal');
         if (!root || root.dataset.artisanInitialized === '1') {
+            window.__laUpdateArtisanHeight();
             return;
         }
         root.dataset.artisanInitialized = '1';
@@ -859,7 +1036,8 @@
         const i18n = config.i18n || {};
 
         const els = {
-            envPill: document.getElementById('la-art-env-pill'),
+            workbench: document.getElementById('la-art-workbench'),
+            workspace: document.getElementById('la-art-workspace'),
             totalBadge: document.getElementById('la-art-total-badge'),
             showHidden: document.getElementById('la-art-show-hidden'),
             refreshBtn: document.getElementById('la-art-refresh-btn'),
@@ -874,15 +1052,18 @@
             headerTitle: document.getElementById('la-art-header-title'),
             headerCmd: document.getElementById('la-art-header-cmd'),
             headerBadges: document.getElementById('la-art-header-badges'),
-            headerActions: document.getElementById('la-art-header-actions'),
+            headerDesc: document.getElementById('la-art-header-desc'),
             headerFav: document.getElementById('la-art-header-fav'),
             headerHelp: document.getElementById('la-art-header-help'),
             headerReset: document.getElementById('la-art-header-reset'),
+            paramsToggle: document.getElementById('la-art-params-toggle'),
+            paramsChevron: document.getElementById('la-art-params-chevron'),
+            activeParamsBadge: document.getElementById('la-art-active-params-badge'),
+            paramsScroll: document.getElementById('la-art-params-scroll'),
             builderBody: document.getElementById('la-art-builder-body'),
             globalToggle: document.getElementById('la-art-global-toggle'),
             globalPanel: document.getElementById('la-art-global-panel'),
             globalSummary: document.getElementById('la-art-global-summary'),
-            globalChevron: document.getElementById('la-art-global-chevron'),
             globNoInteraction: document.getElementById('la-art-glob-no-interaction'),
             globAnsi: document.getElementById('la-art-glob-ansi'),
             globVerbosity: document.getElementById('la-art-glob-verbosity'),
@@ -900,6 +1081,8 @@
             wrapBtn: document.getElementById('la-art-wrap-btn'),
             copyOutputBtn: document.getElementById('la-art-copy-output-btn'),
             clearConsoleBtn: document.getElementById('la-art-clear-console-btn'),
+            expandConsoleBtn: document.getElementById('la-art-expand-console-btn'),
+            expandConsoleIcon: document.getElementById('la-art-expand-console-icon'),
             console: document.getElementById('la-art-console'),
             consoleEmpty: document.getElementById('la-art-console-empty'),
             datalists: document.getElementById('la-art-datalists'),
@@ -912,6 +1095,9 @@
             expandedGroups: new Set(['general']),
             selectedName: null,
             helpOpen: false,
+            globalOpen: false,
+            paramsCollapsed: false,
+            consoleMaximized: false,
             optionFilter: '',
             optionActiveOnly: false,
             args: {},
@@ -967,6 +1153,11 @@
             return state.selectedName ? (commandIndex.get(state.selectedName) || null) : null;
         }
 
+        function commandHasParams(cmd) {
+            if (!cmd) return false;
+            return ((cmd.arguments || []).length > 0) || ((cmd.options || []).length > 0);
+        }
+
         function isFavorite(name) {
             return state.favorites.includes(name);
         }
@@ -974,11 +1165,8 @@
         function toggleFavorite(name) {
             if (!name) return;
             const idx = state.favorites.indexOf(name);
-            if (idx === -1) {
-                state.favorites.push(name);
-            } else {
-                state.favorites.splice(idx, 1);
-            }
+            if (idx === -1) state.favorites.push(name);
+            else state.favorites.splice(idx, 1);
             writeJsonStorage(FAV_KEY, state.favorites);
             updateCounts();
             renderExplorer();
@@ -993,6 +1181,58 @@
             if (els.histCount) {
                 els.histCount.textContent = String(state.history.length);
             }
+        }
+
+        function countActiveParams() {
+            const cmd = getSelectedCommand();
+            if (!cmd) return 0;
+            let count = 0;
+            (cmd.arguments || []).forEach(function (arg) {
+                const v = state.args[arg.name];
+                const filled = arg.is_array
+                    ? (Array.isArray(v) && v.some(function (x) { return String(x ?? '') !== ''; }))
+                    : (v !== undefined && v !== null && String(v) !== '');
+                if (filled) count++;
+            });
+            (cmd.options || []).forEach(function (opt) {
+                if (isOptionActive(opt)) count++;
+            });
+            return count;
+        }
+
+        function updateActiveParamsBadge() {
+            const count = countActiveParams();
+            if (count > 0) {
+                els.activeParamsBadge.textContent = String(count);
+                els.activeParamsBadge.classList.remove('d-none');
+            } else {
+                els.activeParamsBadge.classList.add('d-none');
+            }
+        }
+
+        function updateParamsVisibility() {
+            const cmd = getSelectedCommand();
+            const hasBuilderContent = !cmd
+                || state.globalOpen
+                || state.helpOpen
+                || (cmd && cmd.blocked)
+                || (commandHasParams(cmd) && !state.paramsCollapsed);
+
+            els.workspace.classList.toggle('is-console-maximized', state.consoleMaximized);
+            els.paramsScroll.classList.toggle('d-none', state.consoleMaximized || !hasBuilderContent);
+            els.globalPanel.classList.toggle('d-none', !state.globalOpen);
+            els.globalToggle.classList.toggle('btn-soft-primary', state.globalOpen);
+            els.globalToggle.classList.toggle('btn-outline-secondary', !state.globalOpen);
+            els.headerHelp.classList.toggle('btn-soft-primary', state.helpOpen);
+            els.headerHelp.classList.toggle('btn-outline-secondary', !state.helpOpen);
+
+            const expanded = !state.consoleMaximized && !state.paramsCollapsed;
+            els.paramsChevron.className = expanded ? 'icon-chevron-up' : 'icon-chevron-down';
+            els.expandConsoleIcon.className = state.consoleMaximized ? 'icon-compress' : 'icon-expand';
+            els.expandConsoleBtn.title = state.consoleMaximized ? i18n.restore_console : i18n.expand_console;
+            els.expandConsoleBtn.classList.toggle('btn-soft-primary', state.consoleMaximized);
+            els.expandConsoleBtn.classList.toggle('btn-outline-secondary', !state.consoleMaximized);
+            updateActiveParamsBadge();
         }
 
         function resetParamsForCommand(cmd) {
@@ -1027,6 +1267,11 @@
             state.helpOpen = false;
             resetParamsForCommand(cmd);
 
+            if (commandHasParams(cmd) && state.consoleMaximized) {
+                state.consoleMaximized = false;
+                state.paramsCollapsed = false;
+            }
+
             if (snapshot) {
                 if (snapshot.arguments && typeof snapshot.arguments === 'object') {
                     Object.keys(snapshot.arguments).forEach(function (k) {
@@ -1054,7 +1299,9 @@
             renderExplorer();
             syncCliFromState();
             updateGlobalSummary();
+            updateParamsVisibility();
             updateRunButtonState();
+            els.paramsScroll.scrollTop = 0;
         }
 
         function syncGlobalControlsFromState() {
@@ -1151,11 +1398,13 @@
         function syncCliFromState() {
             if (state.customCliMode) {
                 els.customCliBar.classList.remove('d-none');
+                updateActiveParamsBadge();
                 return;
             }
             els.customCliBar.classList.add('d-none');
             const cmd = getSelectedCommand();
             if (!cmd) {
+                updateActiveParamsBadge();
                 return;
             }
             const tokens = buildCliTokensFromState();
@@ -1164,6 +1413,7 @@
                 if (extraRaw !== '' && tok === extraRaw) return tok;
                 return quoteToken(tok);
             }).join(' ');
+            updateActiveParamsBadge();
         }
 
         function updateGlobalSummary() {
@@ -1176,7 +1426,7 @@
             if (state.global.extra && state.global.extra.trim() !== '') pills.push('+extra');
 
             els.globalSummary.innerHTML = pills.map(function (p) {
-                return '<span class="la-badge la-badge--neutral font-monospace">' + escapeHtml(p) + '</span>';
+                return '<span class="la-badge la-badge--neutral font-monospace" style="padding:1px 5px;font-size:.66rem;">' + escapeHtml(p) + '</span>';
             }).join('');
         }
 
@@ -1274,8 +1524,8 @@
                             + '<div class="d-flex flex-wrap align-items-center gap-1">'
                             + '<span class="la-art-cmd-name">' + escapeHtml(cmd.name) + '</span>'
                             + (cmd.blocked ? '<i class="icon-lock text-warning small" title="' + escapeHtml(i18n.blocked) + '"></i>' : '')
-                            + (cmd.hidden ? '<span class="la-badge la-badge--neutral" style="font-size:.66rem;padding:1px 5px;">' + escapeHtml(i18n.hidden) + '</span>' : '')
-                            + (reqArgs > 0 ? '<span class="la-badge la-badge--info la-tabular" style="font-size:.66rem;padding:1px 5px;">' + escapeHtml(formatTemplate(i18n.args_count, { count: reqArgs })) + '</span>' : '')
+                            + (cmd.hidden ? '<span class="la-badge la-badge--neutral" style="font-size:.64rem;padding:1px 4px;">' + escapeHtml(i18n.hidden) + '</span>' : '')
+                            + (reqArgs > 0 ? '<span class="la-badge la-badge--info la-tabular" style="font-size:.64rem;padding:1px 4px;">' + escapeHtml(formatTemplate(i18n.args_count, { count: reqArgs })) + '</span>' : '')
                             + '</div>'
                             + (cmd.description ? '<div class="la-art-cmd-desc" title="' + escapeHtml(cmd.description) + '">' + escapeHtml(cmd.description) + '</div>' : '')
                             + '</div>'
@@ -1304,25 +1554,41 @@
             if (!cmd) {
                 els.headerTitle.classList.remove('d-none');
                 els.headerCmd.classList.add('d-none');
+                els.headerDesc.classList.add('d-none');
                 els.headerBadges.innerHTML = '';
-                els.headerActions.classList.add('d-none');
+                els.headerFav.classList.add('d-none');
+                els.headerHelp.classList.add('d-none');
+                els.headerReset.classList.add('d-none');
+                els.paramsToggle.classList.add('d-none');
                 return;
             }
 
+            const hasParams = commandHasParams(cmd);
             els.headerTitle.classList.add('d-none');
             els.headerCmd.classList.remove('d-none');
             els.headerCmd.textContent = cmd.name;
-            els.headerActions.classList.remove('d-none');
+            els.headerFav.classList.remove('d-none');
+            els.headerHelp.classList.remove('d-none');
+            els.headerReset.classList.toggle('d-none', !hasParams);
+            els.paramsToggle.classList.toggle('d-none', !hasParams);
 
-            let badges = '<span class="la-badge la-badge--neutral">' + escapeHtml(cmd.group === 'general' ? i18n.general_group : cmd.group) + '</span>';
+            if (cmd.description) {
+                els.headerDesc.textContent = cmd.description;
+                els.headerDesc.title = cmd.description;
+                els.headerDesc.classList.remove('d-none');
+            } else {
+                els.headerDesc.classList.add('d-none');
+            }
+
+            let badges = '';
             (cmd.aliases || []).forEach(function (alias) {
-                badges += '<span class="la-badge la-badge--info font-monospace">' + escapeHtml(alias) + '</span>';
+                badges += '<span class="la-badge la-badge--info font-monospace" style="padding:1px 5px;font-size:.66rem;">' + escapeHtml(alias) + '</span>';
             });
             if (cmd.hidden) {
-                badges += '<span class="la-badge la-badge--neutral"><i class="icon-eye"></i>' + escapeHtml(i18n.hidden) + '</span>';
+                badges += '<span class="la-badge la-badge--neutral" style="padding:1px 5px;font-size:.66rem;"><i class="icon-eye"></i>' + escapeHtml(i18n.hidden) + '</span>';
             }
             if (cmd.blocked) {
-                badges += '<span class="la-badge la-badge--warning"><i class="icon-lock"></i>' + escapeHtml(i18n.blocked) + '</span>';
+                badges += '<span class="la-badge la-badge--warning" style="padding:1px 5px;font-size:.66rem;"><i class="icon-lock"></i>' + escapeHtml(i18n.blocked) + '</span>';
             }
             els.headerBadges.innerHTML = badges;
 
@@ -1358,18 +1624,11 @@
                 const quickChips = (config.quickStart || []).filter(function (name) {
                     return commandIndex.has(name);
                 });
-                let html = '<div class="la-empty py-4">'
-                    + '<div class="la-empty__icon"><i class="icon-bolt"></i></div>'
-                    + '<div class="la-empty__title">' + escapeHtml(i18n.select_command) + '</div>'
-                    + '<div class="la-empty__desc">' + escapeHtml(i18n.select_command_desc) + '</div>';
-                if (quickChips.length) {
-                    html += '<div class="mt-3"><div class="small text-muted fw-semibold mb-2">' + escapeHtml(i18n.quick_start) + '</div>'
-                        + '<div class="d-flex flex-wrap justify-content-center gap-2">';
-                    quickChips.forEach(function (name) {
-                        html += '<button type="button" class="la-art-quick-chip" data-quick="' + escapeHtml(name) + '">' + escapeHtml(name) + '</button>';
-                    });
-                    html += '</div></div>';
-                }
+                let html = '<div class="la-art-quick-strip">'
+                    + '<span class="small text-muted fw-semibold me-1">' + escapeHtml(i18n.quick_start) + ':</span>';
+                quickChips.forEach(function (name) {
+                    html += '<button type="button" class="la-art-quick-chip" data-quick="' + escapeHtml(name) + '">' + escapeHtml(name) + '</button>';
+                });
                 html += '</div>';
                 els.builderBody.innerHTML = html;
                 return;
@@ -1377,27 +1636,23 @@
 
             let html = '';
 
-            if (cmd.description) {
-                html += '<p class="text-muted mb-3">' + escapeHtml(cmd.description) + '</p>';
-            }
-
             if (cmd.blocked) {
-                html += '<div class="la-art-blocked-box d-flex align-items-start gap-2 mb-3">'
+                html += '<div class="la-art-blocked-box d-flex align-items-start gap-2 mb-2">'
                     + '<i class="icon-lock mt-1"></i>'
                     + '<div>' + escapeHtml(i18n.blocked_notice) + '</div>'
                     + '</div>';
             }
 
             if (state.helpOpen) {
-                html += '<div class="la-art-help-box mb-3">';
+                html += '<div class="la-art-help-box mb-2">';
                 html += '<div class="small fw-semibold text-muted text-uppercase mb-1">' + escapeHtml(i18n.synopsis) + '</div>';
                 html += '<code class="la-code d-inline-block mb-2">' + escapeHtml('php artisan ' + (cmd.synopsis || cmd.name)) + '</code>';
                 if (cmd.help) {
-                    html += '<div class="small fw-semibold text-muted text-uppercase mb-1 mt-2">' + escapeHtml(i18n.help) + '</div>';
+                    html += '<div class="small fw-semibold text-muted text-uppercase mb-1 mt-1">' + escapeHtml(i18n.help) + '</div>';
                     html += '<pre class="la-code-block mb-2">' + escapeHtml(cmd.help) + '</pre>';
                 }
                 if ((cmd.usages || []).length) {
-                    html += '<div class="small fw-semibold text-muted text-uppercase mb-1 mt-2">' + escapeHtml(i18n.usage) + '</div>';
+                    html += '<div class="small fw-semibold text-muted text-uppercase mb-1 mt-1">' + escapeHtml(i18n.usage) + '</div>';
                     cmd.usages.forEach(function (u) {
                         html += '<div><code class="la-code d-inline-block mb-1">' + escapeHtml(u) + '</code></div>';
                     });
@@ -1409,16 +1664,17 @@
             const opts = cmd.options || [];
 
             if (!args.length && !opts.length) {
-                html += '<div class="p-3 rounded border small text-muted" style="background:var(--la-surface-subtle);">'
-                    + '<i class="icon-info-circle me-1"></i>' + escapeHtml(i18n.no_arguments_or_options)
-                    + '</div>';
                 els.builderBody.innerHTML = html;
                 return;
             }
 
-            // Arguments section
+            if (state.paramsCollapsed) {
+                els.builderBody.innerHTML = html;
+                return;
+            }
+
             if (args.length) {
-                html += '<div class="mb-3">';
+                html += '<div class="mb-2">';
                 html += '<div class="la-art-section-title"><span>' + escapeHtml(i18n.arguments) + ' (' + args.length + ')</span></div>';
                 html += '<div class="d-flex flex-column gap-2">';
 
@@ -1433,15 +1689,15 @@
 
                     html += '<div class="la-art-arg-card' + (isFilled ? ' is-filled' : '') + '" data-arg-card="' + escapeHtml(arg.name) + '">';
                     html += '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">'
-                        + '<div class="d-flex flex-wrap align-items-center gap-2">'
+                        + '<div class="d-flex flex-wrap align-items-center gap-1">'
                         + '<code class="la-code fw-semibold">' + escapeHtml(arg.required ? '<' + arg.name + '>' : '[' + arg.name + ']') + '</code>'
-                        + '<span class="la-badge ' + (arg.required ? 'la-badge--danger' : 'la-badge--neutral') + '">' + escapeHtml(arg.required ? i18n.required : i18n.optional) + '</span>'
-                        + (arg.is_array ? '<span class="la-badge la-badge--info">' + escapeHtml(i18n.array) + '</span>' : '')
+                        + '<span class="la-badge ' + (arg.required ? 'la-badge--danger' : 'la-badge--neutral') + '" style="font-size:.66rem;padding:1px 6px;">' + escapeHtml(arg.required ? i18n.required : i18n.optional) + '</span>'
+                        + (arg.is_array ? '<span class="la-badge la-badge--info" style="font-size:.66rem;padding:1px 6px;">' + escapeHtml(i18n.array) + '</span>' : '')
                         + '</div>'
                         + (defHint ? '<span class="small text-muted">' + escapeHtml(i18n.default) + ': <code class="la-code">' + escapeHtml(defHint) + '</code></span>' : '')
                         + '</div>';
                     if (arg.description) {
-                        html += '<div class="small text-muted mb-2">' + escapeHtml(arg.description) + '</div>';
+                        html += '<div class="small text-muted mb-1">' + escapeHtml(arg.description) + '</div>';
                     }
 
                     if (arg.is_array) {
@@ -1454,7 +1710,7 @@
                                 + '</div>';
                         });
                         html += '</div>';
-                        html += '<button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-arg-add="' + escapeHtml(arg.name) + '"><i class="icon-plus me-1"></i>' + escapeHtml(i18n.add_value) + '</button>';
+                        html += '<button type="button" class="btn btn-sm btn-outline-secondary mt-1 py-0 px-2" data-arg-add="' + escapeHtml(arg.name) + '"><i class="icon-plus me-1"></i>' + escapeHtml(i18n.add_value) + '</button>';
                     } else {
                         html += '<input type="text" class="form-control form-control-sm font-monospace" data-arg-name="' + escapeHtml(arg.name) + '" value="' + escapeHtml(val || '') + '"' + listAttr + ' placeholder="' + escapeHtml(defHint || arg.name) + '">';
                     }
@@ -1465,14 +1721,13 @@
                 html += '</div></div>';
             }
 
-            // Options section
             if (opts.length) {
                 html += '<div>';
                 html += '<div class="la-art-section-title"><span>' + escapeHtml(i18n.options) + ' (' + opts.length + ')</span></div>';
 
                 if (opts.length > 6) {
-                    html += '<div class="d-flex flex-wrap align-items-center gap-2 mb-3">'
-                        + '<div class="input-group input-group-sm flex-grow-1" style="max-width:300px;">'
+                    html += '<div class="d-flex flex-wrap align-items-center gap-2 mb-2">'
+                        + '<div class="input-group input-group-sm flex-grow-1" style="max-width:280px;">'
                         + '<span class="input-group-text"><i class="icon-filter"></i></span>'
                         + '<input type="text" class="form-control" id="la-art-opt-filter" value="' + escapeHtml(state.optionFilter) + '" placeholder="' + escapeHtml(i18n.filter_options) + '">'
                         + '</div>'
@@ -1497,22 +1752,21 @@
                 const valueOpts = visibleOpts.filter(function (o) { return o.mode === 'value_required' || o.mode === 'value_optional'; });
 
                 if (!visibleOpts.length) {
-                    html += '<div class="small text-muted py-2">' + escapeHtml(i18n.no_matches) + '</div>';
+                    html += '<div class="small text-muted py-1">' + escapeHtml(i18n.no_matches) + '</div>';
                 }
 
                 if (flags.length) {
-                    html += '<div class="small text-muted fw-semibold mb-2">' + escapeHtml(i18n.flags) + '</div>';
-                    html += '<div class="la-art-flag-grid mb-3">';
+                    html += '<div class="la-art-flag-grid mb-2">';
                     flags.forEach(function (opt) {
                         const checked = state.options[opt.name] === true;
                         html += '<label class="la-art-flag-card' + (checked ? ' is-checked' : '') + '" data-opt-card="' + escapeHtml(opt.name) + '">'
                             + '<input type="checkbox" class="form-check-input" data-opt-flag="' + escapeHtml(opt.name) + '"' + (checked ? ' checked' : '') + '>'
                             + '<span class="min-w-0">'
                             + '<span class="d-flex flex-wrap align-items-center gap-1">'
-                            + '<span class="font-monospace fw-semibold small" style="color:var(--la-text-strong);">--' + escapeHtml(opt.name) + '</span>'
-                            + (opt.shortcut ? '<span class="la-badge la-badge--neutral font-monospace" style="font-size:.66rem;padding:1px 5px;">-' + escapeHtml(opt.shortcut) + '</span>' : '')
+                            + '<span class="font-monospace fw-semibold" style="color:var(--la-text-strong);font-size:.79rem;">--' + escapeHtml(opt.name) + '</span>'
+                            + (opt.shortcut ? '<span class="la-badge la-badge--neutral font-monospace" style="font-size:.64rem;padding:1px 4px;">-' + escapeHtml(opt.shortcut) + '</span>' : '')
                             + '</span>'
-                            + (opt.description ? '<span class="d-block small text-muted mt-1" style="line-height:1.3;">' + escapeHtml(opt.description) + '</span>' : '')
+                            + (opt.description ? '<span class="d-block text-muted mt-1" style="font-size:.72rem;line-height:1.25;">' + escapeHtml(opt.description) + '</span>' : '')
                             + '</span>'
                             + '</label>';
                     });
@@ -1520,17 +1774,17 @@
                 }
 
                 if (negatables.length) {
-                    html += '<div class="d-flex flex-column gap-2 mb-3">';
+                    html += '<div class="d-flex flex-column gap-2 mb-2">';
                     negatables.forEach(function (opt) {
                         const cur = state.options[opt.name] || 'default';
                         html += '<div class="la-art-opt-row' + (cur !== 'default' ? ' is-active' : '') + '" data-opt-card="' + escapeHtml(opt.name) + '">'
                             + '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2">'
                             + '<div class="min-w-0">'
-                            + '<div class="d-flex flex-wrap align-items-center gap-2">'
+                            + '<div class="d-flex flex-wrap align-items-center gap-1">'
                             + '<code class="la-code fw-semibold">--' + escapeHtml(opt.name) + '</code>'
-                            + '<span class="la-badge la-badge--info">' + escapeHtml(i18n.negatable) + '</span>'
+                            + '<span class="la-badge la-badge--info" style="font-size:.66rem;padding:1px 6px;">' + escapeHtml(i18n.negatable) + '</span>'
                             + '</div>'
-                            + (opt.description ? '<div class="small text-muted mt-1">' + escapeHtml(opt.description) + '</div>' : '')
+                            + (opt.description ? '<div class="small text-muted mt-1" style="font-size:.74rem;">' + escapeHtml(opt.description) + '</div>' : '')
                             + '</div>'
                             + '<div class="la-segmented" data-opt-neg="' + escapeHtml(opt.name) + '">'
                             + '<button type="button" class="la-segmented__item' + (cur === 'default' ? ' is-active' : '') + '" data-neg-val="default">' + escapeHtml(i18n.default_state) + '</button>'
@@ -1543,7 +1797,6 @@
                 }
 
                 if (valueOpts.length) {
-                    html += '<div class="small text-muted fw-semibold mb-2">' + escapeHtml(i18n.value_options) + '</div>';
                     html += '<div class="d-flex flex-column gap-2">';
                     valueOpts.forEach(function (opt) {
                         const isOptionalMode = opt.mode === 'value_optional';
@@ -1555,20 +1808,20 @@
 
                         html += '<div class="la-art-opt-row' + (active ? ' is-active' : '') + '" data-opt-card="' + escapeHtml(opt.name) + '">';
                         html += '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">'
-                            + '<div class="d-flex flex-wrap align-items-center gap-2">'
+                            + '<div class="d-flex flex-wrap align-items-center gap-1">'
                             + (isOptionalMode && !opt.is_array
                                 ? '<input type="checkbox" class="form-check-input m-0" data-opt-enable="' + escapeHtml(opt.name) + '"' + (val && val.enabled ? ' checked' : '') + '>'
                                 : '')
                             + '<code class="la-code fw-semibold">--' + escapeHtml(opt.name) + '</code>'
-                            + (opt.shortcut ? '<span class="la-badge la-badge--neutral font-monospace">-' + escapeHtml(opt.shortcut) + '</span>' : '')
-                            + '<span class="la-badge ' + (isOptionalMode ? 'la-badge--info' : 'la-badge--neutral') + '">' + escapeHtml(isOptionalMode ? i18n.value_optional : i18n.value_required) + '</span>'
-                            + (opt.is_array ? '<span class="la-badge la-badge--info">' + escapeHtml(i18n.array) + '</span>' : '')
+                            + (opt.shortcut ? '<span class="la-badge la-badge--neutral font-monospace" style="font-size:.64rem;padding:1px 4px;">-' + escapeHtml(opt.shortcut) + '</span>' : '')
+                            + '<span class="la-badge ' + (isOptionalMode ? 'la-badge--info' : 'la-badge--neutral') + '" style="font-size:.66rem;padding:1px 6px;">' + escapeHtml(isOptionalMode ? i18n.value_optional : i18n.value_required) + '</span>'
+                            + (opt.is_array ? '<span class="la-badge la-badge--info" style="font-size:.66rem;padding:1px 6px;">' + escapeHtml(i18n.array) + '</span>' : '')
                             + '</div>'
                             + (defHint ? '<span class="small text-muted">' + escapeHtml(i18n.default) + ': <code class="la-code">' + escapeHtml(defHint) + '</code></span>' : '')
                             + '</div>';
 
                         if (opt.description) {
-                            html += '<div class="small text-muted mb-2">' + escapeHtml(opt.description) + '</div>';
+                            html += '<div class="small text-muted mb-1" style="font-size:.74rem;">' + escapeHtml(opt.description) + '</div>';
                         }
 
                         if (opt.is_array) {
@@ -1582,7 +1835,7 @@
                                     + '</div>';
                             });
                             html += '</div>';
-                            html += '<button type="button" class="btn btn-sm btn-outline-secondary mt-1" data-opt-arr-add="' + escapeHtml(opt.name) + '" data-opt-optional="' + (isOptionalMode ? '1' : '0') + '"><i class="icon-plus me-1"></i>' + escapeHtml(i18n.add_value) + '</button>';
+                            html += '<button type="button" class="btn btn-sm btn-outline-secondary mt-1 py-0 px-2" data-opt-arr-add="' + escapeHtml(opt.name) + '" data-opt-optional="' + (isOptionalMode ? '1' : '0') + '"><i class="icon-plus me-1"></i>' + escapeHtml(i18n.add_value) + '</button>';
                         } else if (isOptionalMode) {
                             const innerVal = val && val.value !== undefined ? val.value : '';
                             html += '<input type="text" class="form-control form-control-sm font-monospace" data-opt-val="' + escapeHtml(opt.name) + '" data-opt-optional="1" value="' + escapeHtml(innerVal) + '"' + listAttr + ' placeholder="' + escapeHtml(i18n.optional_value_hint) + '">';
@@ -1688,6 +1941,12 @@
                         ? (!Array.isArray(v) || !v.some(function (x) { return String(x ?? '') !== ''; }))
                         : (v === undefined || v === null || String(v) === '');
                     if (missing) {
+                        if (state.consoleMaximized || state.paramsCollapsed) {
+                            state.consoleMaximized = false;
+                            state.paramsCollapsed = false;
+                            renderBuilder();
+                            updateParamsVisibility();
+                        }
                         const msg = formatTemplate(i18n.missing_required_arg, { name: arg.name });
                         if (window.admin && admin.toastr) admin.toastr.warning(msg);
                         const input = els.builderBody.querySelector('[data-arg-name="' + CSS.escape(arg.name) + '"]');
@@ -1799,6 +2058,7 @@
                         renderExplorer();
                         if (state.selectedName && commandIndex.has(state.selectedName)) {
                             updateBuilderHeader();
+                            updateParamsVisibility();
                             updateRunButtonState();
                         }
                         if (window.admin && admin.toastr) {
@@ -1817,7 +2077,7 @@
                 });
         }
 
-        // Wire event listeners (scoped to root)
+        // Event bindings
         els.showHidden.addEventListener('change', function () {
             state.showHidden = els.showHidden.checked;
             indexCatalog();
@@ -1884,11 +2144,7 @@
                 const entry = filtered[idx];
                 if (!entry) return;
                 if (e.target.closest('[data-action="hist-rerun"]')) {
-                    if (entry.raw_command) {
-                        executeCommand({ c: entry.raw_command });
-                    } else if (entry.command) {
-                        executeCommand({ c: entry.command });
-                    }
+                    executeCommand({ c: entry.raw_command || entry.command });
                     return;
                 }
                 if (entry.snapshot && entry.snapshot.command && commandIndex.has(entry.snapshot.command)) {
@@ -1914,7 +2170,9 @@
 
         els.headerHelp.addEventListener('click', function () {
             state.helpOpen = !state.helpOpen;
+            if (state.helpOpen) state.consoleMaximized = false;
             renderBuilder();
+            updateParamsVisibility();
         });
 
         els.headerReset.addEventListener('click', function () {
@@ -1923,6 +2181,32 @@
             resetParamsForCommand(cmd);
             renderBuilder();
             syncCliFromState();
+            updateRunButtonState();
+        });
+
+        els.paramsToggle.addEventListener('click', function () {
+            if (state.consoleMaximized) {
+                state.consoleMaximized = false;
+                state.paramsCollapsed = false;
+            } else {
+                state.paramsCollapsed = !state.paramsCollapsed;
+            }
+            renderBuilder();
+            updateParamsVisibility();
+        });
+
+        els.globalToggle.addEventListener('click', function () {
+            state.globalOpen = !state.globalOpen;
+            if (state.globalOpen) state.consoleMaximized = false;
+            updateParamsVisibility();
+            if (state.globalOpen) {
+                els.paramsScroll.scrollTop = 0;
+            }
+        });
+
+        els.expandConsoleBtn.addEventListener('click', function () {
+            state.consoleMaximized = !state.consoleMaximized;
+            updateParamsVisibility();
         });
 
         els.builderBody.addEventListener('click', function (e) {
@@ -2096,12 +2380,7 @@
             }
         });
 
-        // Global options
-        els.globalToggle.addEventListener('click', function () {
-            const hidden = els.globalPanel.classList.toggle('d-none');
-            els.globalChevron.className = (hidden ? 'icon-chevron-down' : 'icon-chevron-up') + ' small';
-        });
-
+        // Global option controls
         els.globNoInteraction.addEventListener('change', function () {
             state.global.no_interaction = els.globNoInteraction.checked;
             state.customCliMode = false;
@@ -2168,7 +2447,7 @@
             const line = els.cliInput.value.trim();
             if (!line) return;
             const text = /^php\s+artisan\b/i.test(line) ? line : 'php artisan ' + line;
-            copyText(text, els.copyCmdBtn, '', '');
+            copyText(text, els.copyCmdBtn, '');
         });
 
         els.runBtn.addEventListener('click', function () {
@@ -2186,7 +2465,7 @@
 
         els.copyOutputBtn.addEventListener('click', function () {
             if (!state.lastOutputText) return;
-            copyText(state.lastOutputText, els.copyOutputBtn, i18n.copy_output, i18n.copied);
+            copyText(state.lastOutputText, els.copyOutputBtn, i18n.copied);
         });
 
         els.clearConsoleBtn.addEventListener('click', function () {
@@ -2206,7 +2485,7 @@
             const copyBtn = e.target.closest('[data-run-copy]');
             if (copyBtn) {
                 const run = state.runs[Number(copyBtn.dataset.runCopy)];
-                if (run) copyText(run.output_text || '', copyBtn, i18n.copy_output, i18n.copied);
+                if (run) copyText(run.output_text || '', copyBtn, i18n.copied);
                 return;
             }
             const rerunBtn = e.target.closest('[data-run-rerun]');
@@ -2218,17 +2497,29 @@
             }
         });
 
-        // Initial render
+        // Initial render & fit to viewport
         indexCatalog();
         updateCounts();
         updateGlobalSummary();
+        updateBuilderHeader();
         renderExplorer();
         renderBuilder();
+        updateParamsVisibility();
         updateRunButtonState();
+        window.__laUpdateArtisanHeight();
+        if (window.requestAnimationFrame) {
+            window.requestAnimationFrame(window.__laUpdateArtisanHeight);
+        }
     };
 
     if (!window.__laArtisanListenersBound) {
         window.__laArtisanListenersBound = true;
+
+        window.addEventListener('resize', function () {
+            if (typeof window.__laUpdateArtisanHeight === 'function') {
+                window.__laUpdateArtisanHeight();
+            }
+        });
 
         document.addEventListener('keydown', function (e) {
             const root = document.getElementById('la-artisan-terminal');
@@ -2262,6 +2553,9 @@
             document.addEventListener(evName, function () {
                 if (typeof window.__laInitArtisanTerminal === 'function') {
                     window.__laInitArtisanTerminal();
+                }
+                if (typeof window.__laUpdateArtisanHeight === 'function') {
+                    window.__laUpdateArtisanHeight();
                 }
             });
         });
