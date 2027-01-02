@@ -36,6 +36,7 @@ class Helpers extends Extension
             $router->get('helpers/terminal/database', 'LaveroAdmin\Admin\Helpers\Controllers\TerminalController@database');
             $router->post('helpers/terminal/database', 'LaveroAdmin\Admin\Helpers\Controllers\TerminalController@runDatabase');
             $router->get('helpers/terminal/artisan', 'LaveroAdmin\Admin\Helpers\Controllers\TerminalController@artisan');
+            $router->get('helpers/terminal/artisan/commands', 'LaveroAdmin\Admin\Helpers\Controllers\TerminalController@artisanCommands')->name('helpers.artisan.commands');
             $router->post('helpers/terminal/artisan', 'LaveroAdmin\Admin\Helpers\Controllers\TerminalController@runArtisan');
             $router->get('helpers/scaffold', 'LaveroAdmin\Admin\Helpers\Controllers\ScaffoldController@index');
             $router->post('helpers/scaffold', 'LaveroAdmin\Admin\Helpers\Controllers\ScaffoldController@store');
